@@ -21,7 +21,7 @@ jobs:
       - name: Extract website
         run: |
           mkdir -p site
-          unzip -q Lab-TAV-V11.zip -d site
+          unzip -q Lab-TAV-V12-HD.zip -d site
           test -f site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
