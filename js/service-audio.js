@@ -78,5 +78,5 @@ window.TAVAudio=(()=>{
      default:tone(1160,590,.054,.096);tone(1900,780,.032,.12,0,true);
    }
  }
- return {unlock,play,levels,alive,get muted(){return muted;},get context(){return ctx;}};
+ return {unlock,play,levels,alive,get muted(){return muted;},get context(){return ctx;},get effectsBus(){return fx;},get noiseBuffer(){return noise;}};
 })();

@@ -198,7 +198,7 @@ window.TAVService = (() => {
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(image,0,0,w,h);
     }
-    const tex=gl.createTexture(),target=gl.TEXTURE_2D;
+    const tex=gl.createTexture(),target=gl.TEXTURE_2D,previous=gl.getParameter(gl.TEXTURE_BINDING_2D);
     gl.bindTexture(target,tex);
     gl.texImage2D(target,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
     image.close();
@@ -208,13 +208,13 @@ window.TAVService = (() => {
     gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.generateMipmap(target);
-    TAVModels.sharpen(gl);
+    TAVModels.sharpen(gl);gl.bindTexture(target,previous);
     return tex;
   }
 
-  async function loadModel(gl,entry,white){
+  async function loadModel(gl,entry,white,printing=false){
     const [title,file,[x,y,z],yaw]=entry;
-    const response=await fetch('./assets/models/service/'+file+'.glb');
+    const response=await fetch('./assets/models/'+(printing?'printing/':'service/')+file+'.glb');
     if(!response.ok)throw Error(file+' '+response.status);
     const bytes=await response.arrayBuffer(),header=new DataView(bytes);
     if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error(file);
@@ -230,12 +230,13 @@ window.TAVService = (() => {
     // memory for microdetail maps, independently of camera distance.
     const textures=[];
     const limit=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
-    for(const [i,t] of gltf.textures.entries()){
+    for(const [i,t] of (gltf.textures||[]).entries()){
       const im=gltf.images[t.source],v=gltf.bufferViews[im.bufferView];
       const blob=new Blob([new Uint8Array(bytes,bin+(v.byteOffset||0),v.byteLength)],{type:im.mimeType});
       const color=gltf.materials.find(m=>m.pbrMetallicRoughness.baseColorTexture?.index===i);
       const detail=color?(/HDPE|sponge|coating #|stainless|winding/i.test(color.name)?1024:2048):512;
-      textures.push(await uploadImage(gl,blob,gltf.samplers?.[t.sampler]||{},Math.min(limit,detail)));
+      const texture=await uploadImage(gl,blob,gltf.samplers?.[t.sampler]||{},printing?limit:Math.min(limit,detail));
+      textures.push(texture);
     }
     const map=ref=>ref?textures[ref.index]:white;
     const materials=gltf.materials.map(m=>{
@@ -276,9 +277,18 @@ window.TAVService = (() => {
       return buffer;
     }
     const buffer=upload(gl.ARRAY_BUFFER,vertices),ib=upload(gl.ELEMENT_ARRAY_BUFFER,indices);
-    const root=translate(deskX+x,y,deskZ+z,yaw);
+    const root=printing?translate(0,0,0):translate(deskX+x,y,deskZ+z,yaw);
+    function pose(n){
+      if(n.matrix)return n.matrix;
+      const t=translate(...(n.translation||[0,0,0]));
+      if(!printing||(!n.scale&&!n.rotation))return t;
+      const [x,y,z,w]=n.rotation||[0,0,0,1];
+      const rot=[1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++)t[i*4+j]=rot[i*3+j]*(n.scale?.[i]??1);
+      return t;
+    }
     const nodes=gltf.nodes.map(n=>({
-      ...n,local:new Float32Array(n.matrix||translate(...(n.translation||[0,0,0]))),
+      ...n,local:new Float32Array(pose(n)),
       ranges:meshes[n.mesh]||[]
     }));
     const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
@@ -301,13 +311,15 @@ window.TAVService = (() => {
     const center=low.map((v,i)=>(v+high[i])*.5);
     const radius=Math.hypot(...low.map((v,i)=>center[i]-v));
     const draws=nodes.filter(n=>n.world&&n.ranges.length);
-    models.set(file,{id:models.size,vertices,indices,title,buffer,ib,root,roots,nodes,draws,low,high,sphere:[...center,radius]});
+    const result={id:models.size,vertices,indices,title,buffer,ib,root,roots,nodes,draws,low,high,sphere:[...center,radius]};
+    if(printing)return result; // Never register prints as workshop tools.
+    models.set(file,result);
   }
 
-  let pass;
+  let pass,neutralMap;
   async function init(gl,room){
     pass=materialProgram(gl,room);
-    const white=gl.createTexture();
+    const white=neutralMap=gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D,white);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
@@ -387,5 +399,5 @@ window.TAVService = (() => {
     gl.activeTexture(gl.TEXTURE0);gl.useProgram(room);
   }
   const zero=new Float32Array(3);
-  return {init,draw,models,layout,spot,obstacles,deskX,deskZ,compose,translate};
+  return {loadPrint:(gl,file)=>loadModel(gl,[file,file,[0,0,0],0],neutralMap,true),init,draw,models,layout,spot,obstacles,deskX,deskZ,compose,translate};
 })();
