@@ -3,7 +3,7 @@
 window.TAVCables=(()=>{
  const {deskX:X,deskZ:Z,translate}=TAVService;
  const strip=[X-.34,.8,Z-.224];
- let casing,token;
+ let casing,token,rockerStart;
  function build({data,printerPowerStrip,box,standTube,v10Cord}){
    const start=data.length;
    printerPowerStrip(0,0,0,true);
@@ -13,6 +13,15 @@ window.TAVCables=(()=>{
      casing[k]+=strip[0];casing[k+1]=strip[1]+casing[k+2];casing[k+2]=strip[2]-y;
      for(let i=5;i<8;i++)casing[k+i]=Math.min(1,casing[k+i]*1.055);
    }
+   // One rocker on the left margin of the service strip only.
+   const sx=strip[0]-.171;
+   box(sx,.836,strip[2],.019,.003,.032,'353c41');
+   const base=data.splice(start);
+   rockerStart=(casing.length+base.length)/8;
+   box(0,-.003,0,.015,.006,.026,'ac4635');
+   box(0,.003,-.006,.008,.0007,.002,'fff5cc');
+   const rocker=data.splice(start),all=new Float32Array(casing.length+base.length+rocker.length);
+   all.set(casing);all.set(base,casing.length);all.set(rocker,rockerStart*8);casing=all;
    // A collectible, deliberately distinct from actual electronics.
    box(0,-.014,0,.061,.028,.055,'19b8b8');
    box(0,.014,0,.045,.004,.038,'c2fffc');
@@ -41,6 +50,10 @@ window.TAVCables=(()=>{
        buffer:buffer(gl.ARRAY_BUFFER,vertices),ib:buffer(gl.ELEMENT_ARRAY_BUFFER,indices),indices,vertices});
    }
    add(casing,'Terminal 4 soket',[...strip,.21],false);
+   const stripModel=models.get('Terminal 4 soket'),flat=stripModel.draws[0].ranges[0];
+   const switchRange={...flat,first:rockerStart,base:rockerStart,count:flat.count-rockerStart,vertices:flat.count-rockerStart};
+   flat.count=flat.vertices=rockerStart;
+   stripModel.draws.push({name:'Strip_Switch',ranges:[switchRange],world:new Float32Array(translate(strip[0]-.171,.842,strip[2]))});
    add(token,'Token daur ulang',[X-.839,.6,Z+.132,.62],true);
    casing=token=null;
  }

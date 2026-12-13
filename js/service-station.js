@@ -37,6 +37,7 @@ window.TAVService = (() => {
       attribute vec2 uv;
       uniform mat4 model;
       uniform vec3 bend;
+      uniform float arch;
       uniform float edge;
       uniform vec2 pixel;
       uniform vec3 eye;
@@ -46,6 +47,11 @@ window.TAVService = (() => {
       varying ${precision} vec2 T;
       void main(){
         vec3 p=(model*vec4(pos+bend*uv.xyx,1.)).xyz-eye;
+        if(arch>0.){
+          float a=4.*uv.x*(1.-uv.x)*arch;
+          p.y+=a;
+          p.z+=.35*a;
+        }
         float a=p.x*rot.x+p.z*rot.y,b=p.x*rot.y-p.z*rot.x;
         float d=b*rot.z+p.y*rot.w;
         gl_Position=vec4(a*scale.x,(p.y*rot.z-b*rot.w)*scale.y,d*clipDepth.x-clipDepth.y,d);
@@ -75,6 +81,8 @@ window.TAVService = (() => {
       uniform int support;
       uniform float edge,accent,light;
       uniform vec3 lifted;
+      uniform vec4 focus;
+      uniform vec3 shadow;
       float shade(vec2 p, vec2 halfSize, float blur){
         float d=length(max(abs(p)-halfSize,vec2(0.)));
         return 1.-smoothstep(0.,blur,d);
@@ -101,6 +109,13 @@ window.TAVService = (() => {
         float shine=pow(max(dot(n,normalize(L+V)),0.),mix(100.,7.,mr.y));
         vec3 spec=mix(vec3(.045),albedo,mr.x)*shine*(1.-.75*mr.y);
         vec3 color=albedo*diffuse+spec;
+        if(focus.w>0.){
+          vec3 delta=P+eye-focus.xyz;
+          float pool=1.-smoothstep(.12,.54,length(delta));
+          float bounce=pow(max(dot(n,normalize(vec3(-.5,.48,-.45)+V)),0.),16.);
+          color+=pool*(albedo*.085+vec3(.095,.104,.118)*mr.x*bounce);
+          if(support>0&&n.y>.6)color*=1.-shadow.z*(1.-smoothstep(.002,.023,length(P.xz+eye.xz-shadow.xy)));
+        }
         if(support!=0 && n.y>.65){
           vec2 xz=P.xz+deskEye;
           float contact;
@@ -145,7 +160,7 @@ window.TAVService = (() => {
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     const u={};
-    for(const name of ['model','lamp','energy','bend','edge','pixel','accent','light','lifted','eye','rot','scale','clipDepth','deskEye','support','tint','finish','baseMap','normalMap','surfaceMap'])
+    for(const name of ['arch','shadow','focus','model','lamp','energy','bend','edge','pixel','accent','light','lifted','eye','rot','scale','clipDepth','deskEye','support','tint','finish','baseMap','normalMap','surfaceMap'])
       u[name]=gl.getUniformLocation(program,name);
     gl.useProgram(program);
     gl.uniform1i(u.baseMap,0);gl.uniform1i(u.normalMap,1);gl.uniform1i(u.surfaceMap,2);
@@ -315,6 +330,10 @@ window.TAVService = (() => {
     gl.uniform2f(u.pixel,2.6/gl.canvas.clientWidth,2.6/gl.canvas.clientHeight);
     gl.uniform3fv(u.lifted,TAVMotion.lifted);
     gl.uniform1f(u.edge,0);
+    const tool=TAVMotion.tip(TAVMotion.held);
+    gl.uniform4f(u.focus,deskX-.31,.811,deskZ+.11,game.active?1:0);
+    gl.uniform3f(u.shadow,tool?.[0]||0,tool?.[2]||0,tool?.[1]<.86?.27:0);
+    const close=game.active&&TAVCamera.mode>=2;
     let current;
     for(const model of models.values()){
       if(model.hidden||!visible(...model.sphere))continue;
@@ -328,8 +347,14 @@ window.TAVService = (() => {
       bind(model.buffer);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,model.ib);
       for(const node of model.draws){
+        if(close&&!node.bend){
+          const a=node.world,v=node.centre;
+          if(!visible(a[0]*v[0]+a[4]*v[1]+a[8]*v[2]+a[12],
+                      a[1]*v[0]+a[5]*v[1]+a[9]*v[2]+a[13],
+                      a[2]*v[0]+a[6]*v[1]+a[10]*v[2]+a[14],node.radius))continue;
+        }
         gl.uniformMatrix4fv(u.model,false,node.world);
-        gl.uniform3fv(u.bend,node.bend||zero);
+        gl.uniform3fv(u.bend,node.bend||zero);gl.uniform1f(u.arch,node.arch||0);
         gl.uniform1f(u.light,node.glow||0);
         if(model.id===2)gl.uniform1f(u.accent,node.emphasis?2:marked&&TAVCamera.mode<2?.28:0);
         const decal=/KARNAS_Label|Printed_Face|Copper_Pads/.test(node.name);
@@ -349,7 +374,7 @@ window.TAVService = (() => {
         if(decal)gl.disable(gl.POLYGON_OFFSET_FILL);
       }
       if(marked&&TAVCamera.mode<2&&model.id>0&&model.id<8){
-        gl.uniform1f(u.edge,1);gl.uniform3fv(u.bend,zero);
+        gl.uniform1f(u.arch,0);gl.uniform1f(u.edge,1);gl.uniform3fv(u.bend,zero);
         gl.depthMask(false);
         for(const node of model.draws){
           if(node.bend||node.name==='power_plug')continue;

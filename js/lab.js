@@ -827,15 +827,16 @@ function enterService(quick){
  kpButton.hidden=true;
  serviceOpen.hidden=quickLook.hidden=true;
  look=tapDown=joyId=null;jx=jy=0;keys.clear();nub.style.transform='none';
+ const beforeService=[x,z,yaw,pitch];
  play.enter([x,1.54,z],yaw,pitch,quick,()=>{
-   exitInspection();[x,z,yaw,pitch]=service.spot;dirty=true;
+   exitInspection();[x,z,yaw,pitch]=beforeService;dirty=true;
  });
  dirty=true;
 }
 serviceOpen.onclick=()=>enterService(false);
 quickLook.onclick=()=>enterService(true);
 function exitInspection(){
- if(serviceClose){play.leave();info.textContent='Pilih Mulai servis atau Inspeksi meja';}
+ if(serviceClose){play.leave();info.textContent='Pilih Duduk / Mulai servis atau Inspeksi meja';}
  serviceClose=false;
  inspecting=false;kpButton.hidden=true;document.querySelector('#inspectExit').hidden=true;
 }
@@ -844,7 +845,7 @@ spot.onchange=()=>{
  if(serviceClose)exitInspection();
  if(index===spots.length-1){
   if(remoteOpen)document.querySelector('#remoteClose').click();
-  info.textContent='Pilih Mulai servis atau Inspeksi meja';
+  info.textContent='Pilih Duduk / Mulai servis atau Inspeksi meja';
  }
  if(index>=spots.length){
   printerClose=index===spots.length+1||index===spots.length+2;enderClose=index===spots.length+2;activeRobot=index===spots.length+3?secondRobot:mainRobot;
@@ -871,7 +872,7 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
 
  function draw(t){if(!window.TAVExperience.canPlay()){old=t;jx=jy=0;keys.clear();requestAnimationFrame(draw);return;}updateClock();let dt=Math.min(.05,(t-old)/1000);old=t;if(play.tick(t,serviceClose))dirty=true;updatePrinter(t);updateKingroon(t);updateRobots(dt);updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(serviceClose)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,window.TAVExperience.quality==='hd'?2.5:1.35,Math.sqrt((window.TAVExperience.quality==='hd'?2073600:921600)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}if(dirty){gl.viewport(0,0,w,h);gl.clearColor(.75,.83,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const hideService=!serviceNearby();
- if(hideService&&!serviceClose&&info.textContent.startsWith('Pilih Mulai servis'))info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse untuk melihat';
+ if(hideService&&!serviceClose&&info.textContent.startsWith('Pilih Duduk / Mulai servis'))info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse untuk melihat';
  if(serviceOpen.hidden!==hideService)serviceOpen.hidden=quickLook.hidden=hideService;
  let serviceView;
  if(serviceClose){
@@ -884,14 +885,18 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
   if(printerClose)yaw=Math.max(-1.15,Math.min(1.15,yaw));
   const radius=(enderClose?1.58:printerClose?.94:.225*activeRobot.size)*Math.max(1,h/w*.84);
   viewEye=[(enderClose?-.9:printerClose?-1.88:activeRobot.x)-radius*Math.sin(yaw)*Math.cos(pitch),(printerClose?1.25:.0242+.0238*activeRobot.size)-radius*Math.sin(pitch),(printerClose?-4.49:activeRobot.z)+radius*Math.cos(yaw)*Math.cos(pitch)];gl.uniform3f(eye,...viewEye);
- }else{viewEye=[x,1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=serviceClose?serviceView.lens:inspecting&&enderClose?2.82:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);drawSolid();drawKingroon();drawDesks();drawAC();drawEntrance(false);
+ }else{viewEye=[x,1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=serviceClose?serviceView.lens:inspecting&&enderClose?2.82:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
+ const tableOnly=serviceClose&&TAVCamera.tabletopOnly();
+ if(!tableOnly){drawSolid();drawKingroon();drawDesks();drawAC();drawEntrance(false);}
  service.draw(gl,program,setSceneAttrib,visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);
  setSceneAttrib(sceneBuffer);
  gl.bindTexture(gl.TEXTURE_2D,labTexture);
+ if(!tableOnly){
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawEntrance(true);drawVentGlass();gl.uniform1f(opacity,.125);
  gl.drawArrays(gl.TRIANGLES,solidVertices,clockGlassStart-solidVertices);
  gl.uniform1f(opacity,.055);gl.drawArrays(gl.TRIANGLES,clockGlassStart,clockGlintStart-clockGlassStart);gl.uniform1f(opacity,.26);gl.drawArrays(gl.TRIANGLES,clockGlintStart,partitionStart-clockGlintStart);gl.uniform1f(opacity,.28);gl.drawArrays(gl.TRIANGLES,partitionStart,data.length/8-partitionStart);
- gl.depthMask(true);gl.disable(gl.BLEND);dirty=false}requestAnimationFrame(draw)}
+ gl.depthMask(true);gl.disable(gl.BLEND);}
+ dirty=false}requestAnimationFrame(draw)}
 atlas.onload=async()=>{try{labTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,labTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TAVModels.sharpen(gl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse atau tekan ← → untuk melihat';await loadWorkstations();await service.init(gl,program);play.init(gl,service,canvas);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);window.TAVRemote.init().catch(console.warn);window.TAVExperience.ready();dirty=true;requestAnimationFrame(draw)}catch(e){console.error(e);window.TAVExperience.fail('Aset GLB gagal dimuat. Muat ulang halaman.')}};atlas.onerror=()=>{info.textContent='Tekstur lab gagal dimuat. Periksa folder assets.';window.TAVExperience.fail(info.textContent)};atlas.src='./assets/textures/lab.png?v=18';
 }
 })().catch(e=>{console.error(e);document.querySelector('#info').textContent='Gagal memuat aset lab. Buka melalui GitHub Pages atau server HTTP lokal.';window.TAVExperience.fail(document.querySelector('#info').textContent);});

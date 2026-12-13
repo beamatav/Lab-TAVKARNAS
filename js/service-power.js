@@ -1,7 +1,7 @@
 // Game state only. No physical quantities.
 window.TAVPower=(()=>{
  const state={plug:false,ready:false,active:[false,false],dial:[0,0]};
- function status(){return !state.plug?'DISCONNECTED':!state.ready?'CONNECTED':state.active.some(Boolean)?'ACTIVE':'STANDBY';}
+ function status(){return !state.plug?'OFFLINE':!state.ready?'STANDBY':state.active.some(Boolean)?'ACTIVE':'READY';}
  function connect(){
    state.plug=!state.plug;state.ready=false;state.active.fill(false);
  }
