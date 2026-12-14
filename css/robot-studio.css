@@ -1,0 +1,37 @@
+#studioTabs{height:46px;display:flex;align-items:center;gap:6px;padding:3px 12px;background:#0e1f29;border-bottom:1px solid #34505e;color:#dbeef5}
+#studioTabs strong{letter-spacing:.02em;margin-right:12px}
+#studioTabs button{min-height:36px;font:600 12px system-ui;padding:4px 12px}
+#studioTabs [aria-pressed=true]{color:#9bfae7;background:#163c42;border-color:#55c9ba}
+#connection{margin-left:auto;font:500 12px system-ui;color:#8cd7c8}
+#studioLive{height:calc(100dvh - 46px);min-height:190px;display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,32vw,350px);background:#08151e}
+#studioLive[hidden],#localEditor[hidden]{display:none!important}
+#field{display:grid;min-height:0;place-items:center;background:radial-gradient(ellipse,#1a3846,#0c1c26);padding:12px}
+#map25{display:block;width:100%;height:100%;object-fit:contain;min-height:0;max-height:calc(100dvh - 70px)}
+#remote25{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto;overscroll-behavior:contain}
+#remote25 .rb-pane{width:100%;box-shadow:none}
+#remote25 .rb-tune{position:relative;flex-shrink:0;max-height:none}
+#remote25 .rb-feedback{position:static;transform:none;white-space:normal}
+#remote25 .rb-dir{justify-content:center}
+#remote25 .rb-ops button{flex:1;padding-inline:3px}
+#remote25 .rb-select button{padding-inline:7px}
+#localEditor>header{display:none}
+#localEditor .layout{margin-top:0}
+@media(max-height:410px){
+ #studioTabs{height:38px;padding:0 8px}
+ #studioTabs button{min-height:32px}
+ #studioLive{height:calc(100dvh - 38px)}
+ #remote25{padding:5px;gap:5px}
+ #remote25 .rb-pane{padding:4px 6px}
+ #remote25 .rb-stats{gap:2px}
+ #remote25 .rb-dir{grid-template-columns:repeat(4,1fr);order:2}
+ #remote25 .rb-dir button{grid-column:auto}
+ #remote25:has(.rb-dir:not([hidden])) .rb-lap{display:none}
+ #map25{max-height:calc(100dvh - 56px)}
+ #field{padding:8px}
+}
+@media(max-width:595px){
+ #studioTabs strong{display:none}
+ #studioLive{grid-template-columns:1fr;height:auto}
+ #map25{height:35dvh}
+ #remote25{max-height:none}
+}
