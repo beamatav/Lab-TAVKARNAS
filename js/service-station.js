@@ -214,9 +214,8 @@ window.TAVService = (() => {
 
   async function loadModel(gl,entry,white,printing=false,folder=printing?'printing':'service'){
     const [title,file,[x,y,z],yaw]=entry;
-    const response=await fetch('./assets/models/'+folder+'/'+file+'.glb');
-    if(!response.ok)throw Error(file+' '+response.status);
-    const bytes=await response.arrayBuffer(),header=new DataView(bytes);
+    const bytes=await TAVExperience.read('./assets/models/'+folder+'/'+file+'.glb');
+    const header=new DataView(bytes);
     if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error(file);
     const length=header.getUint32(12,true),bin=28+length;
     const gltf=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,length)));
