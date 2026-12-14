@@ -42,7 +42,7 @@ box(4,0,0,.08,1.52,10,'bcc8c1',{2:'partition',3:'partition'});box(6,0,0,.08,3.45
 box(3.92,2.32,0,.06,.045,10,'838b87');
 for(let z of [-3.4,.1,3.7]){box(0,3.19,z,8,.24,.24,'e2e1d8');for(let x of [-1.9,1.9])box(x,3.17,z,.26,.025,.26,'ffffff')}
 // V13 entrance: true openings, not wall-mounted photographs. World +Z is outside.
-const entranceZ=5,windowX=-2.2,windowY=1.26,rackX=-2.2,rackZ=5.29;
+const entranceZ=5,windowX=-2.2,windowY=1.26;
 // Split the left wall around the real window; collision still treats it as a wall.
 const windowLeft=windowX-.65,windowRight=windowX+.65,doorHalf=.84;
 box((-4+windowLeft)/2,0,5,windowLeft+4,3.45,.12,'e6dfd1',{0:'outerPlaster',1:'plaster'});
@@ -53,8 +53,8 @@ obstacles.push([-4,-doorHalf,4.94,5.06]);
 box((4+doorHalf)/2,0,5,4-doorHalf,3.45,.12,'e6dfd1',{0:'outerPlaster',1:'plaster'},true);
 box(0,2.64,5,2*doorHalf,.81,.12,'eeeade',{0:'outerPlaster',1:'plaster'});
 for(let x of [-3.8,3.8])box(x,0,5.13,.26,3.45,.2,'b62b3c',{0:'redPlaster',1:'redPlaster',2:'redPlaster',3:'redPlaster'});
-// Five-tier shoe rack with shoes, beneath the window outside.
-obstacles.push([rackX-.7595*.86,rackX+.7595*.86,rackZ-.1645*.86,rackZ+.1645*.86]);
+// Utility colliders are created from the V23 model bounds.
+let utilities=null,utilityTime=0;
 // Organizer beside each monitor. The bins project into the aisle.
 function drawerCabinet(x,z,front){
  const bottom=.83, width=.375,depth=.265,height=.505;
@@ -699,14 +699,15 @@ async function loadWorkstations(){
  const defs={meja:'meja.glb',monitor:'monitor.glb',keyboard:'keyboard.glb',mouse:'mouse.glb',kenmaster:'kenmaster.glb',kimplast:'kimplast.glb'};
  let completed=0;
  for(const [key,file] of Object.entries(defs)){
-  window.TAVExperience.progress('Memuat model '+file+' · '+completed+'/22',completed/22);
+  window.TAVExperience.progress('Memuat model '+file+' · '+completed+'/27',completed/27);
   workstationModels[key]=await TAVModels.load(gl,'./assets/models/'+file);
   completed++;
  }
- for(const [key,file,opts] of [['door','door.glb',{hinges:true,glass:true,doorDecals:true}],['window','window.glb',{glass:true}],['rack','shoe-rack.glb',{}],['dell','dell.glb',{}],['mug','mug.glb',{}],['remote','remote.glb',{}],['gree','gree.glb',{namedGroups:['DisplayTemp','LouverBlade']}],['ventilation','ventilation.glb',{glass:true}]]){
-  window.TAVExperience.progress('Memuat model '+file+' · '+completed+'/22',completed/22);
+ for(const [key,file,opts] of [['door','door.glb',{hinges:true,glass:true,doorDecals:true}],['window','window.glb',{glass:true,namedGroups:['Static_handle','Static_glass','Static_alu','Static_gasket','Static_edge']}],['dell','dell.glb',{}],['mug','mug.glb',{}],['remote','remote.glb',{namedGroups:['Remote_LCD_Texture']}],['gree','gree.glb',{namedGroups:['DisplayTemp','LouverBlade']}],['ventilation','ventilation.glb',{glass:true}]]){
+  window.TAVExperience.progress('Memuat model '+file+' · '+completed+'/27',completed/27);
   workstationModels[key]=await TAVModels.load(gl,'./assets/models/'+file,opts);completed++;
  }
+ TAVRemote.bindDesk(gl,workstationModels.remote);
  workstationsReady=true;dirty=true;
 }
 // Conservative camera-frustum test. This never swaps a model with a simpler one.
@@ -804,7 +805,7 @@ function updateDoor(dt){doorLabel();if(doorAmount===doorTarget)return;doorElapse
  doorAmount=next;dirty=true;}
 function doorPoint(l,px,py,pz){const a=l.sign*1.45*doorAmount,c=Math.cos(a),q=Math.sin(a);return [l.px+c*(px-l.px)+q*(pz-l.pz),py,entranceZ+l.pz-q*(px-l.px)+c*(pz-l.pz)];}
 function drawEntrance(transparent){if(!workstationsReady)return;
- const d=workstationModels.door,w=workstationModels.window,r=workstationModels.rack;
+ const d=workstationModels.door;
  const pose=(X,Y,Z,s=1)=>{gl.uniform4f(p0,s,0,0,X);gl.uniform4f(p1,0,s,0,Y);gl.uniform4f(p2,0,0,s,Z);};
  if(visibleDesk(0,1.32,entranceZ,1.7)){
   pose(0,0,entranceZ);TAVModels.draw(gl,d,setSceneAttrib,opacity,'fixed',transparent);
@@ -814,8 +815,7 @@ function drawEntrance(transparent){if(!workstationsReady)return;
    gl.uniform4f(p0,c,0,q,l.px-c*l.px-q*l.pz);gl.uniform4f(p1,0,1,0,0);gl.uniform4f(p2,-q,0,c,entranceZ+l.pz+q*l.px-c*l.pz);
    TAVModels.draw(gl,d,setSceneAttrib,opacity,l.name,transparent);}
  }
- if(visibleDesk(windowX,windowY+.81,entranceZ,1.1)){pose(windowX,windowY,entranceZ);TAVModels.draw(gl,w,setSceneAttrib,opacity,null,transparent);}
- if(!transparent&&visibleDesk(rackX,.58,rackZ,1.05)){pose(rackX,0,rackZ,.86);TAVModels.draw(gl,r,setSceneAttrib,opacity);}
+ if(visibleDesk(windowX,windowY+.81,entranceZ,1.28))utilities.sash.draw(gl,setSceneAttrib,opacity,p0,p1,p2,transparent);
  identityPose();gl.uniform1f(opacity,1);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
 }
 const service=window.TAVService;
@@ -823,7 +823,7 @@ obstacles.push(...service.obstacles);
 const serviceOpen=document.querySelector('#serviceOpen');
 const quickLook=document.querySelector('#quickLook'),play=window.TAVPlay;
 let serviceClose=false,printing=null;
-const spots=[[0,6.55,0,-.08],[-.45,4.35,0,-.52],[0,-2.84,-.8,-.32],[2.12,cz+.28,1.37,-.30],[-2.05,.75,-Math.PI/2,-.30],[0,6.7,0,0],[1.96,-2.38,0,-.23],[-.79,-2.92,0,.59],[-2.8,-3.35,0,.04],[.02,-2.85,0,.48],[.88,-2.45,0,-.38],service.spot];
+const spots=[[0,6.55,0,-.08],[-.45,4.35,0,-.52],[0,-2.84,-.8,-.32],[2.12,cz+.28,1.37,-.30],[-1.57,desks[2].monitorZ,-Math.PI/2,-.49],[0,6.7,0,0],[1.96,-2.38,0,-.23],[-.79,-2.345,0,.48],[-2.8,-3.35,0,.04],[.02,-2.85,0,.48],[.88,-2.45,0,-.38],service.spot];
 let inspecting=false,printerClose=false,enderClose=false,activeRobot=mainRobot;
 let printerStart=null,printerLast=-1,printerQueued=false,viewEye=[0,1.54,4.62],viewLens=1.35;
 function uploadPart(start,v){gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,start*4,v)}
@@ -831,7 +831,7 @@ function updatePrinter(t){if(printerQueued){printerQueued=false;printerStart=t;p
 function updateRobots(dt){for(const r of robots){if(!r.running)continue;let remaining=dt*1.7;while(remaining>0&&r.seg<r.path.length-1){const p=r.path[r.seg+1],dx=p.x-r.x,dz=p.z-r.z,d=Math.hypot(dx,dz);if(d<1e-6){r.seg++;continue;}r.heading=Math.atan2(dx,dz);const step=Math.min(d,remaining);r.x+=dx/d*step;r.z+=dz/d*step;remaining-=step;if(step>=d-1e-7)r.seg++;}if(r.seg>=r.path.length-1){r.running=false;info.textContent='Robot '+(r===mainRobot?'merah':'biru')+' sampai FINISH · Ketuk untuk mengulang';}const angle=r.heading-r.original.heading,c=Math.cos(angle),q=Math.sin(angle);r.v.set(r.base);for(let j=0;j<r.v.length;j+=8){const a=r.base[j]-r.original.x,b=r.base[j+2]-r.original.z;r.v[j]=r.x+c*a+q*b;r.v[j+2]=r.z-q*a+c*b;}uploadPart(r.start,r.v);dirty=true;}}
 function startRobot(r){if(r.running)return;r.seg=0;r.x=r.path[0].x;r.z=r.path[0].z;r.running=true;info.textContent='Robot '+(r===mainRobot?'merah':'biru')+' berjalan menuju FINISH';dirty=true;}
 function projected(p){const dx=p[0]-viewEye[0],dy=p[1]-viewEye[1],dz=p[2]-viewEye[2],a=dx*Math.cos(yaw)+dz*Math.sin(yaw),b=dx*Math.sin(yaw)-dz*Math.cos(yaw),depth=b*Math.cos(pitch)+dy*Math.sin(pitch);if(depth<=.045)return null;return [(1+a*viewLens*canvas.clientHeight/canvas.clientWidth/depth)*canvas.clientWidth/2,(1-(dy*Math.cos(pitch)-b*Math.sin(pitch))*viewLens/depth)*canvas.clientHeight/2,depth]}
-function tapScene(e){if(serviceClose||printing?.active)return;const bounds=canvas.getBoundingClientRect(),px=e.clientX-bounds.left,py=e.clientY-bounds.top;const candidates=[];const add=(pos,radius,fn,min)=>{const p=projected(pos);if(!p)return;const r=Math.max(min,radius*viewLens*canvas.clientHeight/(2*p[2]));if(Math.hypot(px-p[0],py-p[1])<=r)candidates.push({depth:p[2],fn})};if(!inspecting)printing?.shelfTargets(add);if(nearRemote())add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>startRobot(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();}
+function tapScene(e){if(serviceClose||printing?.active)return;const bounds=canvas.getBoundingClientRect(),px=e.clientX-bounds.left,py=e.clientY-bounds.top;const candidates=[];const add=(pos,radius,fn,min)=>{const p=projected(pos);if(!p)return;const r=Math.max(min,radius*viewLens*canvas.clientHeight/(2*p[2]));if(Math.hypot(px-p[0],py-p[1])<=r)candidates.push({depth:p[2],fn})};if(!inspecting){printing?.shelfTargets(add);if(!remoteOpen)utilities.targets(add);}if(nearRemote())add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>startRobot(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();}
 
 function serviceNearby(){
  return !printing?.collection.held&&!printing?.active&&!inspecting&&!remoteOpen&&Math.hypot(x+.65,z+3.46)<1.79&&x<-.06&&z> -3.95&&pitch<.35;
@@ -856,9 +856,25 @@ function exitInspection(){
  serviceClose=false;
  inspecting=false;kpButton.hidden=true;document.querySelector('#inspectExit').hidden=true;
 }
+// These two optional camera presets end on the first walking input.
+let utilityView='';
+const utilitySpots={
+ utilities:[-1.86,2.705,-Math.PI/2,-.399],
+ get cooler(){return utilities.tapSpot;},
+ 'entrance-window':[-1.957,6.79,-.161,-.20]
+};
 spot.onchange=()=>{
  const index=spot.selectedIndex-1;if(index<0)return;
  if(printing?.active)printing.back();
+ utilities.stop();utilityView='';
+ if(Object.prototype.hasOwnProperty.call(utilitySpots,spot.value)){
+   if(remoteOpen)document.querySelector('#remoteClose').click();
+   exitInspection();
+   utilityView=spot.value;
+   [x,z,yaw,pitch]=utilitySpots[utilityView];
+   info.textContent='Pilih objek · Geser untuk memutar kamera';
+   dirty=true;spot.selectedIndex=0;return;
+ }
  if(spot.value==='display'){
    if(remoteOpen)document.querySelector('#remoteClose').click();
    visitDisplay();spot.selectedIndex=0;return;
@@ -890,7 +906,7 @@ function endLook(e){if(serviceClose)return;if(look&&look[0]===e.pointerId){if(e.
 function joy(e){let r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,k=Math.max(32,Math.hypot(a,b));jx=a/k;jy=-b/k;nub.style.transform='translate('+jx*32+'px,'+(-jy*32)+'px)'}
 let joyId=null;pad.onpointerdown=e=>{if(joyId!==null)return;joyId=e.pointerId;pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermove=e=>{if(e.pointerId===joyId)joy(e)};
 function endJoy(e){if(e.pointerId!==joyId)return;joyId=null;jx=jy=0;nub.style.transform='none'}pad.onpointerup=endJoy;pad.onpointercancel=endJoy;pad.onlostpointercapture=endJoy;
-function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
+function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hit(a,b)&&!utilities?.seatHits(a,b)&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
  // Local bed coordinates measured on the visible top faces in the V21 runtime.
  // Track the very same interpolated transform used by each printer draw call.
  const anchors=[
@@ -937,7 +953,7 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
  let clockSecond=-1;
  function updateClock(){const now=Date.now(),tick=Math.floor(now/100);if(tick===clockSecond)return;clockSecond=tick;const d=new Date(now),sec=d.getSeconds()+d.getMilliseconds()/1000;const angles=[(d.getHours()%12+d.getMinutes()/60+sec/3600)*Math.PI/6,(d.getMinutes()+sec/60)*Math.PI/30,sec*Math.PI/30];clockHands.forEach((h,i)=>{const a=angles[i],c=Math.cos(a),q=Math.sin(a),v=h.v;v.set(h.base);for(let j=0;j<v.length;j+=8){const dx=h.base[j]-wc.x,dy=h.base[j+1]-wc.y;v[j]=wc.x+dx*c+dy*q;v[j+1]=wc.y-dx*q+dy*c}uploadPart(h.start,v)});dirty=true}
 
- function draw(t){if(!window.TAVExperience.canPlay()){old=t;jx=jy=0;keys.clear();printing?.jobs.suspend();requestAnimationFrame(draw);return;}
+ function draw(t){if(!window.TAVExperience.canPlay()){utilities?.stop();old=t;jx=jy=0;keys.clear();printing?.jobs.suspend();requestAnimationFrame(draw);return;}
  // The rack faces away from the clock. Avoid refreshing a static collection
  // ten times per second. Clock hands catch up to wall time on return.
  if(printing?.mode!=='display')updateClock();
@@ -951,6 +967,9 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
    }
  }
  updateRobots(dt);updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(serviceClose||printing?.active)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,window.TAVExperience.quality==='hd'?2.5:1.35,Math.sqrt((window.TAVExperience.quality==='hd'?2073600:921600)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
+ if(utilityView&&(a||f||inspecting||serviceClose||remoteOpen||printing?.active))utilityView='';
+ if(utilities.tick(Math.max(0,Math.min(.1,(t-utilityTime)*.001)),x,z,yaw,!inspecting&&!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held))dirty=true;
+ utilityTime=t;
  if(printing?.flat()){
    printing.renderPreview();gl.useProgram(program);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
    dirty=true;requestAnimationFrame(draw);return;
@@ -973,9 +992,9 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
   if(printerClose)yaw=Math.max(-1.15,Math.min(1.15,yaw));
   const radius=(enderClose?1.58:printerClose?.94:.225*activeRobot.size)*Math.max(1,h/w*.84);
   viewEye=[(enderClose?-.9:printerClose?-1.88:activeRobot.x)-radius*Math.sin(yaw)*Math.cos(pitch),(printerClose?1.25:.0242+.0238*activeRobot.size)-radius*Math.sin(pitch),(printerClose?-4.49:activeRobot.z)+radius*Math.cos(yaw)*Math.cos(pitch)];gl.uniform3f(eye,...viewEye);
- }else{viewEye=[x,1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
+ }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
  const tableOnly=serviceClose&&TAVCamera.tabletopOnly();
- if(!tableOnly){drawSolid();if(!focus||visibleDesk(-1.97,1.26,-4.45,.78))drawKingroon();drawDesks();drawAC();drawEntrance(false);printing?.world(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);}
+ if(!tableOnly){drawSolid();if(!focus||visibleDesk(-1.97,1.26,-4.45,.78))drawKingroon();drawDesks();drawAC();drawEntrance(false);utilities.draw(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);printing?.world(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);}
  // The printer close-up looks toward -Z. The workshop is entirely behind this view.
  if(!focus||printing.mode!=='job')service.draw(gl,program,setSceneAttrib,visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);
  setSceneAttrib(sceneBuffer);
@@ -990,7 +1009,9 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!doorHits(a,b,doorA
    if(focus){yaw=oldYaw;pitch=oldPitch;}
  }
  dirty=false}requestAnimationFrame(draw)}
-atlas.onload=async()=>{try{labTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,labTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TAVModels.sharpen(gl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse atau tekan ← → untuk melihat';await loadWorkstations();await service.init(gl,program);play.init(gl,service,canvas);
+atlas.onload=async()=>{try{labTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,labTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TAVModels.sharpen(gl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse atau tekan ← → untuk melihat';await loadWorkstations();await service.init(gl,program);
+ utilities=await TAVUtilities(gl,program,setSceneAttrib,obstacles,()=>dirty=true,workstationModels.window,desks);
+ play.init(gl,service,canvas);
  try{initPrinting();}catch(error){console.error(error);info.textContent='Cetak 3D tidak tersedia. Coba muat ulang.';}
  setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);window.TAVRemote.init().catch(console.warn);window.TAVExperience.ready();dirty=true;requestAnimationFrame(draw)}catch(e){console.error(e);window.TAVExperience.fail('Aset GLB gagal dimuat. Muat ulang halaman.')}};atlas.onerror=()=>{info.textContent='Tekstur lab gagal dimuat. Periksa folder assets.';window.TAVExperience.fail(info.textContent)};atlas.src='./assets/textures/lab.png?v=18';
 }

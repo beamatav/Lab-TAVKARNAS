@@ -212,9 +212,9 @@ window.TAVService = (() => {
     return tex;
   }
 
-  async function loadModel(gl,entry,white,printing=false){
+  async function loadModel(gl,entry,white,printing=false,folder=printing?'printing':'service'){
     const [title,file,[x,y,z],yaw]=entry;
-    const response=await fetch('./assets/models/'+(printing?'printing/':'service/')+file+'.glb');
+    const response=await fetch('./assets/models/'+folder+'/'+file+'.glb');
     if(!response.ok)throw Error(file+' '+response.status);
     const bytes=await response.arrayBuffer(),header=new DataView(bytes);
     if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error(file);
@@ -241,7 +241,9 @@ window.TAVService = (() => {
     const map=ref=>ref?textures[ref.index]:white;
     const materials=gltf.materials.map(m=>{
       const p=m.pbrMetallicRoughness;
-      return {name:m.name,tint:(p.baseColorFactor||[1,1,1]).slice(0,3),
+      return {name:m.name,transmission:m.extensions?.KHR_materials_transmission?.transmissionFactor||0,
+        ior:m.extensions?.KHR_materials_ior?.ior||1.5,specular:m.extensions?.KHR_materials_specular?.specularFactor??1,
+        cutoff:m.alphaMode==='MASK'?(m.alphaCutoff??.5):0,tint:(p.baseColorFactor||[1,1,1]).slice(0,3),
         support:m.name==="Natural honey wood satin"?1:m.name==="ONGLAI FIX molded blue silicone"?2:0,
         maps:[map(p.baseColorTexture),map(m.normalTexture),map(p.metallicRoughnessTexture)],
         finish:[p.metallicFactor??1,p.roughnessFactor??1,m.normalTexture?(m.normalTexture.scale??1):0]};
@@ -324,7 +326,7 @@ window.TAVService = (() => {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     for(const [i,item] of layout.entries()){
-      TAVExperience.progress('Meja servis · '+item[0],(14+i)/22);
+      TAVExperience.progress('Meja servis · '+item[0],(13+i)/27);
       await loadModel(gl,item,white);
     }
     TAVCables.install(gl,models,white);
@@ -399,5 +401,6 @@ window.TAVService = (() => {
     gl.activeTexture(gl.TEXTURE0);gl.useProgram(room);
   }
   const zero=new Float32Array(3);
-  return {loadPrint:(gl,file)=>loadModel(gl,[file,file,[0,0,0],0],neutralMap,true),init,draw,models,layout,spot,obstacles,deskX,deskZ,compose,translate};
+  return {loadEnvironment:(gl,file)=>loadModel(gl,[file,file,[0,0,0],0],neutralMap,true,'environment'),
+    loadPrint:(gl,file)=>loadModel(gl,[file,file,[0,0,0],0],neutralMap,true),init,draw,models,layout,spot,obstacles,deskX,deskZ,compose,translate};
 })();
