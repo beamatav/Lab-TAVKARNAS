@@ -125,7 +125,7 @@ for(const side of [-1,1])for(const z of [-2.95,-1.1,.75]){
 }
 box(-.45,.012,.45,3.85,.012,5.7,'b23c3b',{4:'track'});
 // Local dimensions in millimetres. Positive Z points toward the sensor bow.
-function ultimate5Max(cx,cz,heading,size=1,tire='ed454a'){
+function ultimate5Max(cx,cz,heading,size=1,tire='ed454a',wheels){
  const start=data.length, dark='242629', rim='52565a', silver='b9bec2';
  const quad=(p,c,light=1)=>face(p,'white',c,light);
  function flatStrip(stations,low,high,color){
@@ -171,6 +171,7 @@ function ultimate5Max(cx,cz,heading,size=1,tire='ed454a'){
  }
  for(let i=0;i<7;i++)for(const s of [-1,1])box(s*7,12.1,20+i*6,2.4,.4,2.9,'181a1c');
  for(const s of [-1,1]){
+  const first=data.length/8;
   wheel(s,[[24,0],[24,11],[46,11],[49,12]],'393c40');
   wheel(s,[[48,12],[51,13],[65,13],[68,12]],silver);
   wheel(s,[[66,13],[67,18],[69,19.6],[77.5,20],[78,19],[78.7,20],[86,20],[88,18.4],[88,14]],tire);
@@ -179,6 +180,7 @@ function ultimate5Max(cx,cz,heading,size=1,tire='ed454a'){
   for(let i=0;i<5;i++){
    const a=i*2*Math.PI/5;box(s*89.1,19+9*Math.sin(a),-58+9*Math.cos(a),.42,2,2,'373a3c');
   }
+  wheels.push({side:s,first,end:data.length/8});
   for(const z of [-42,1]){box(s*(z<0?38:9),16,z,3.5,7,3.5,silver);box(s*(z<0?38:9),26,z,3.3,1.3,3.3,'c8cdd0')}
   for(let j=0;j<3;j++)box(s*(22+j*3),26,-16-j*6,5,3.1,5,'232426');
   box(s*17,26,-39,6,4,10,'f1eee4');
@@ -206,12 +208,52 @@ function ultimate5Max(cx,cz,heading,size=1,tire='ed454a'){
 }
 // Two marked start positions, mapped from the actual 512px track atlas.
 // The top face maps texture +u to world +X and +v to world +Z.
-function trackPoint(px,pz){return {x:-.45-3.85/2+3.85*(px-1)/510,z:.45-5.7/2+5.7*(pz-1)/510};}
+const trackPoint=TAVRobotDrive.point;
 const mainRobot={...trackPoint(65,455),heading:Math.PI,size:2};
 const secondRobot={...trackPoint(285,455),heading:Math.PI,size:2};
 const robotPaths=[[[65,455],[65,384],[131,384],[131,343],[85,343],[85,259],[160,259],[160,205],[80,205],[80,94],[250,94]],[[285,455],[285,372],[335,372],[335,294],[405,294],[405,220],[260,220],[260,104],[338,104],[338,166],[400,166],[400,68]]];
 const robots=[mainRobot,secondRobot];
-for(let i=0;i<2;i++){const r=robots[i];r.path=robotPaths[i].map(p=>trackPoint(...p));r.start=data.length;r.original={x:r.x,z:r.z,heading:r.heading};ultimate5Max(r.x,r.z,r.heading,r.size,i?'286ce0':'ed454a');r.base=new Float32Array(data.slice(r.start));r.v=new Float32Array(r.base.length);r.seg=0;r.running=false;}
+for(let i=0;i<2;i++){
+ const r=robots[i];
+ r.path=robotPaths[i].map(p=>trackPoint(...p));
+ r.original={x:r.x,z:r.z,heading:r.heading};
+ r.first=data.length/8;r.wheels=[];
+ ultimate5Max(r.x,r.z,r.heading,r.size,i?'286ce0':'ed454a',r.wheels);
+ r.end=data.length/8;
+ // Selection outline on the mat. The original meshes and shadows stay intact.
+ const ring=(j,radius)=>[r.x+radius*Math.cos(j*Math.PI/32),.026,r.z+radius*Math.sin(j*Math.PI/32)];
+ for(let j=0;j<64;j++)face([ring(j,.246),ring(j+1,.246),ring(j+1,.233),ring(j,.233)],'white',i?'2480fc':'f44a54',1);
+ r.led=data.length/8;
+ for(let j=-2;j<=2;j++){
+   const u=r.x+j*.039,v=r.z-.161+.0075*j*j;
+   face([[u-.009,.047,v-.005],[u+.009,.047,v-.005],[u+.009,.047,v+.005],[u-.009,.047,v+.005]],'white','60ffdc',1);
+ }
+ r.after=data.length/8;
+}
+let robotics;
+// Uploaded vertices already face -Z at START. Rotate each original tire,
+// hub and cap around its local X axle, then move the complete chassis.
+function drawRobot(r){
+ const h=r.heading-r.original.heading,c=Math.cos(h),s=Math.sin(h);
+ const X=r.original.x,Z=r.original.z,ay=.0642,az=Z+.116;
+ function pose(angle){
+   const q=Math.cos(angle),v=Math.sin(angle);
+   const dz=az-az*q+v*ay-Z;
+   gl.uniform4f(p0,c,-s*v,s*q,r.x-c*X+s*dz);
+   gl.uniform4f(p1,0,q,v,ay-ay*q-v*az);
+   gl.uniform4f(p2,-s,-c*v,c*q,r.z+s*X+c*dz);
+ }
+ let start=r.first;
+ for(const wheel of r.wheels){
+   pose(0);gl.drawArrays(gl.TRIANGLES,start,wheel.first-start);
+   pose(wheel.side<0?r.phaseR:r.phaseL);
+   gl.drawArrays(gl.TRIANGLES,wheel.first,wheel.end-wheel.first);start=wheel.end;
+ }
+ pose(0);gl.drawArrays(gl.TRIANGLES,start,r.end-start);
+ if(robotics.active&&robotics.selected===r.id)gl.drawArrays(gl.TRIANGLES,r.end,r.led-r.end);
+ if(r.running||robotics.active)for(let j=0;j<5;j++)if(r.sensors[j]>.2)gl.drawArrays(gl.TRIANGLES,r.led+j*6,6);
+ identityPose();
+}
 
 
 // Same footprint, new GLB printer bench; preserve collisions.
@@ -692,7 +734,7 @@ function drawKingroon(){if(!kpReady)return;setSceneAttrib(kpBuffer);gl.bindTextu
 
 let printerFrame=0;
 function rigidPose(g){const k=Math.min(288,Math.floor(printerFrame)),j=Math.min(288,k+1),a=printerFrame-k;const M=g.m;for(let r=0;r<3;r++){const n=r*4,at=i=>(M[k*12+n+i]*(1-a)+M[j*12+n+i]*a)*printerS;gl.uniform4f([p0,p1,p2][r],at(0),at(1),at(2),printerOrigin[r]+at(3));}}
-function drawSolid(){let cursor=desks[desks.length-1].first+desks[desks.length-1].count;identityPose();gl.uniform1f(floorGloss,1);gl.drawArrays(gl.TRIANGLES,0,floorVertexCount);gl.uniform1f(floorGloss,0);gl.drawArrays(gl.TRIANGLES,floorVertexCount,desks[0].first-floorVertexCount);for(const g of rigidGroups){const first=g.start/8;if(first>cursor)gl.drawArrays(gl.TRIANGLES,cursor,first-cursor);rigidPose(g);gl.drawArrays(gl.TRIANGLES,first,g.base.length/8);identityPose();cursor=first+g.base.length/8;}if(solidVertices>cursor)gl.drawArrays(gl.TRIANGLES,cursor,solidVertices-cursor);}
+function drawSolid(){let cursor=desks[desks.length-1].first+desks[desks.length-1].count;identityPose();gl.uniform1f(floorGloss,1);gl.drawArrays(gl.TRIANGLES,0,floorVertexCount);gl.uniform1f(floorGloss,0);gl.drawArrays(gl.TRIANGLES,floorVertexCount,desks[0].first-floorVertexCount);gl.drawArrays(gl.TRIANGLES,cursor,robots[0].first-cursor);for(const r of robots){drawRobot(r);cursor=r.after;}for(const g of rigidGroups){const first=g.start/8;if(first>cursor)gl.drawArrays(gl.TRIANGLES,cursor,first-cursor);rigidPose(g);gl.drawArrays(gl.TRIANGLES,first,g.base.length/8);identityPose();cursor=first+g.base.length/8;}if(solidVertices>cursor)gl.drawArrays(gl.TRIANGLES,cursor,solidVertices-cursor);}
 // V12: one shared indexed GPU model per asset, fixed detail at all distances.
 const workstationModels={};let workstationsReady=false;
 async function loadWorkstations(){
@@ -822,16 +864,14 @@ const service=window.TAVService;
 obstacles.push(...service.obstacles);
 const serviceOpen=document.querySelector('#serviceOpen');
 const quickLook=document.querySelector('#quickLook'),play=window.TAVPlay;
-let serviceClose=false,printing=null;
+let serviceClose=false,printing=null,computers=null;
 const spots=[[0,6.55,0,-.08],[-.45,4.35,0,-.52],[0,-2.84,-.8,-.32],[2.12,cz+.28,1.37,-.30],[-1.57,desks[2].monitorZ,-Math.PI/2,-.49],[0,6.7,0,0],[1.96,-2.38,0,-.23],[-.79,-2.345,0,.48],[-2.8,-3.35,0,.04],[.02,-2.85,0,.48],[.88,-2.45,0,-.38],service.spot];
 let inspecting=false,printerClose=false,enderClose=false,activeRobot=mainRobot;
 let printerStart=null,printerLast=-1,printerQueued=false,viewEye=[0,1.54,4.62],viewLens=1.35;
 function uploadPart(start,v){gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,start*4,v)}
 function updatePrinter(t){if(printerQueued){printerQueued=false;printerStart=t;printerLast=-1;printerFrame=0;}if(printerStart===null)return;const f=Math.min(288,(t-printerStart)*.024);printerFrame=f;if(f-printerLast>=.33||f===288){printerLast=f;for(const g of printerGroups){if(!g.rigid&&(g.m||g.d.length)){posePrinter(g,f);uploadPart(g.start,g.v)}}}dirty=true;if(f>=288){printerStart=null;info.textContent='Demo printer selesai · Ketuk kenop untuk mengulang';}}
-function updateRobots(dt){for(const r of robots){if(!r.running)continue;let remaining=dt*1.7;while(remaining>0&&r.seg<r.path.length-1){const p=r.path[r.seg+1],dx=p.x-r.x,dz=p.z-r.z,d=Math.hypot(dx,dz);if(d<1e-6){r.seg++;continue;}r.heading=Math.atan2(dx,dz);const step=Math.min(d,remaining);r.x+=dx/d*step;r.z+=dz/d*step;remaining-=step;if(step>=d-1e-7)r.seg++;}if(r.seg>=r.path.length-1){r.running=false;info.textContent='Robot '+(r===mainRobot?'merah':'biru')+' sampai FINISH · Ketuk untuk mengulang';}const angle=r.heading-r.original.heading,c=Math.cos(angle),q=Math.sin(angle);r.v.set(r.base);for(let j=0;j<r.v.length;j+=8){const a=r.base[j]-r.original.x,b=r.base[j+2]-r.original.z;r.v[j]=r.x+c*a+q*b;r.v[j+2]=r.z-q*a+c*b;}uploadPart(r.start,r.v);dirty=true;}}
-function startRobot(r){if(r.running)return;r.seg=0;r.x=r.path[0].x;r.z=r.path[0].z;r.running=true;info.textContent='Robot '+(r===mainRobot?'merah':'biru')+' berjalan menuju FINISH';dirty=true;}
 function projected(p){const dx=p[0]-viewEye[0],dy=p[1]-viewEye[1],dz=p[2]-viewEye[2],a=dx*Math.cos(yaw)+dz*Math.sin(yaw),b=dx*Math.sin(yaw)-dz*Math.cos(yaw),depth=b*Math.cos(pitch)+dy*Math.sin(pitch);if(depth<=.045)return null;return [(1+a*viewLens*canvas.clientHeight/canvas.clientWidth/depth)*canvas.clientWidth/2,(1-(dy*Math.cos(pitch)-b*Math.sin(pitch))*viewLens/depth)*canvas.clientHeight/2,depth]}
-function tapScene(e){if(serviceClose||printing?.active)return;const bounds=canvas.getBoundingClientRect(),px=e.clientX-bounds.left,py=e.clientY-bounds.top;const candidates=[];const add=(pos,radius,fn,min)=>{const p=projected(pos);if(!p)return;const r=Math.max(min,radius*viewLens*canvas.clientHeight/(2*p[2]));if(Math.hypot(px-p[0],py-p[1])<=r)candidates.push({depth:p[2],fn})};if(!inspecting){printing?.shelfTargets(add);if(!remoteOpen)utilities.targets(add);}if(nearRemote())add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>startRobot(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();}
+function tapScene(e){if(serviceClose||printing?.active)return;const bounds=canvas.getBoundingClientRect(),px=e.clientX-bounds.left,py=e.clientY-bounds.top;const candidates=[];const add=(pos,radius,fn,min)=>{const p=projected(pos);if(!p)return;const r=Math.max(min,radius*viewLens*canvas.clientHeight/(2*p[2]));if(Math.hypot(px-p[0],py-p[1])<=r)candidates.push({depth:p[2],fn})};if(!inspecting){printing?.shelfTargets(add);if(!remoteOpen)utilities.targets(add);}if(nearRemote())add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>robotics.tap(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();}
 
 function serviceNearby(){
  return !printing?.collection.held&&!printing?.active&&!inspecting&&!remoteOpen&&Math.hypot(x+.65,z+3.46)<1.79&&x<-.06&&z> -3.95&&pitch<.35;
@@ -899,8 +939,8 @@ document.querySelector('#inspectExit').onclick=()=>{
  const back=serviceClose?service.spot:spots[printerClose?2:1];
  exitInspection();[x,z,yaw,pitch]=back;dirty=true;
 };
-const keys=new Set();onkeydown=e=>{if(printing?.active){if(e.key==='Escape'&&!e.repeat){e.preventDefault();printing.back();}return;}if(serviceClose){if(e.key==='Escape')play.escape();return;}if(e.key.toLowerCase()==='e'&&!e.repeat&&doorNearby()){toggleDoor();return;}if(document.activeElement===spot&&e.key.startsWith('Arrow'))return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();jx=jy=0};let look=null,tapDown=null;
-canvas.onpointerdown=e=>{if(serviceClose||printing?.active)return;if(look)return;look=[e.pointerId,e.clientX,e.clientY];tapDown=[e.clientX,e.clientY,performance.now()];canvas.setPointerCapture(e.pointerId)};
+const keys=new Set();onkeydown=e=>{if(robotics?.active)return;if(computers?.active){if(e.key==="Escape")computers.leave();return;}if(printing?.active){if(e.key==='Escape'&&!e.repeat){e.preventDefault();printing.back();}return;}if(serviceClose){if(e.key==='Escape')play.escape();return;}if(e.key.toLowerCase()==='e'&&!e.repeat&&doorNearby()){toggleDoor();return;}if(document.activeElement===spot&&e.key.startsWith('Arrow'))return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();jx=jy=0};let look=null,tapDown=null;
+canvas.onpointerdown=e=>{if(robotics?.active||serviceClose||printing?.active)return;if(look)return;look=[e.pointerId,e.clientX,e.clientY];tapDown=[e.clientX,e.clientY,performance.now()];canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(serviceClose)return;if(look&&look[0]===e.pointerId){yaw+=(e.clientX-look[1])*.005;pitch=Math.max(-1.3,Math.min(1.2,pitch-(e.clientY-look[2])*.005));look=[e.pointerId,e.clientX,e.clientY];dirty=true}};
 function endLook(e){if(serviceClose)return;if(look&&look[0]===e.pointerId){if(e.type==='pointerup'&&tapDown&&performance.now()-tapDown[2]<500&&Math.hypot(e.clientX-tapDown[0],e.clientY-tapDown[1])<9)tapScene(e);look=null;tapDown=null}}canvas.onpointerup=endLook;canvas.onpointercancel=endLook;canvas.onlostpointercapture=endLook;
 function joy(e){let r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,k=Math.max(32,Math.hypot(a,b));jx=a/k;jy=-b/k;nub.style.transform='translate('+jx*32+'px,'+(-jy*32)+'px)'}
@@ -953,7 +993,7 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hi
  let clockSecond=-1;
  function updateClock(){const now=Date.now(),tick=Math.floor(now/100);if(tick===clockSecond)return;clockSecond=tick;const d=new Date(now),sec=d.getSeconds()+d.getMilliseconds()/1000;const angles=[(d.getHours()%12+d.getMinutes()/60+sec/3600)*Math.PI/6,(d.getMinutes()+sec/60)*Math.PI/30,sec*Math.PI/30];clockHands.forEach((h,i)=>{const a=angles[i],c=Math.cos(a),q=Math.sin(a),v=h.v;v.set(h.base);for(let j=0;j<v.length;j+=8){const dx=h.base[j]-wc.x,dy=h.base[j+1]-wc.y;v[j]=wc.x+dx*c+dy*q;v[j+1]=wc.y-dx*q+dy*c}uploadPart(h.start,v)});dirty=true}
 
- function draw(t){if(!window.TAVExperience.canPlay()){utilities?.stop();old=t;jx=jy=0;keys.clear();printing?.jobs.suspend();requestAnimationFrame(draw);return;}
+ function draw(t){if(!window.TAVExperience.canPlay()){robotics?.stopInput();utilities?.stop();old=t;jx=jy=0;keys.clear();printing?.jobs.suspend();requestAnimationFrame(draw);return;}
  // The rack faces away from the clock. Avoid refreshing a static collection
  // ten times per second. Clock hands catch up to wall time on return.
  if(printing?.mode!=='display')updateClock();
@@ -966,10 +1006,15 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hi
      if((i?kpFrame:printerFrame)!==f)printFrame(i,f);
    }
  }
- updateRobots(dt);updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(serviceClose||printing?.active)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,window.TAVExperience.quality==='hd'?2.5:1.35,Math.sqrt((window.TAVExperience.quality==='hd'?2073600:921600)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
+ updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(serviceClose||printing?.active||computers?.active||robotics.active)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,window.TAVExperience.quality==='hd'?2.5:1.35,Math.sqrt((window.TAVExperience.quality==='hd'?2073600:921600)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
+  const available=!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held;
+ computers.nearby(x,z,available&&!inspecting&&!robotics.active);
+ if(robotics.tick(t,x,z,available&&!computers.active&&!printerClose,inspecting&&!printerClose&&!serviceClose?activeRobot:null,viewEye||[x,1.54,z],w/h))dirty=true;
  if(utilityView&&(a||f||inspecting||serviceClose||remoteOpen||printing?.active))utilityView='';
- if(utilities.tick(Math.max(0,Math.min(.1,(t-utilityTime)*.001)),x,z,yaw,!inspecting&&!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held))dirty=true;
+ if(utilities.tick(Math.max(0,Math.min(.1,(t-utilityTime)*.001)),x,z,yaw,!inspecting&&available&&!computers.active&&!robotics.active))dirty=true;
  utilityTime=t;
+ // The opaque desktop covers the lab. Jobs and motion above still tick.
+ if(computers.active){requestAnimationFrame(draw);return;}
  if(printing?.flat()){
    printing.renderPreview();gl.useProgram(program);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
    dirty=true;requestAnimationFrame(draw);return;
@@ -978,7 +1023,7 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hi
  const hideService=!serviceNearby();
  if(hideService&&!serviceClose&&info.textContent.startsWith('Pilih Duduk / Mulai servis'))info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse untuk melihat';
  if(serviceOpen.hidden!==hideService)serviceOpen.hidden=quickLook.hidden=hideService;
- const oldYaw=yaw,oldPitch=pitch,focus=printing?.camera;
+ const oldYaw=yaw,oldPitch=pitch,focus=robotics.active?robotics.camera:printing?.camera;
  let serviceView;
  if(focus){
   viewEye=focus.eye;yaw=focus.yaw;pitch=focus.pitch;gl.uniform3f(eye,...viewEye);
@@ -992,7 +1037,7 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hi
   if(printerClose)yaw=Math.max(-1.15,Math.min(1.15,yaw));
   const radius=(enderClose?1.58:printerClose?.94:.225*activeRobot.size)*Math.max(1,h/w*.84);
   viewEye=[(enderClose?-.9:printerClose?-1.88:activeRobot.x)-radius*Math.sin(yaw)*Math.cos(pitch),(printerClose?1.25:.0242+.0238*activeRobot.size)-radius*Math.sin(pitch),(printerClose?-4.49:activeRobot.z)+radius*Math.cos(yaw)*Math.cos(pitch)];gl.uniform3f(eye,...viewEye);
- }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
+ }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;robotics.remember(viewEye,yaw,pitch,lens);gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
  const tableOnly=serviceClose&&TAVCamera.tabletopOnly();
  if(!tableOnly){drawSolid();if(!focus||visibleDesk(-1.97,1.26,-4.45,.78))drawKingroon();drawDesks();drawAC();drawEntrance(false);utilities.draw(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);printing?.world(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);}
  // The printer close-up looks toward -Z. The workshop is entirely behind this view.
@@ -1006,11 +1051,33 @@ function free(a,b){return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!utilities?.sash.hi
  gl.depthMask(true);gl.disable(gl.BLEND);}
  if(printing){
    printing.overlay(projected);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
-   if(focus){yaw=oldYaw;pitch=oldPitch;}
- }
+   }
+ if(focus){yaw=oldYaw;pitch=oldPitch;}
  dirty=false}requestAnimationFrame(draw)}
+function clearMotion(){
+ keys.clear();joyId=look=tapDown=null;jx=jy=0;nub.style.transform='none';dirty=true;
+}
+let tvRevision=0;
+function changeTV(src){
+ const rev=++tvRevision,patch=document.createElement('canvas');
+ patch.width=patch.height=512;
+ const ctx=patch.getContext('2d');
+ function apply(){
+   if(rev!==tvRevision)return;
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,labTexture);
+   gl.texSubImage2D(gl.TEXTURE_2D,0,1024,1536,gl.RGB,gl.UNSIGNED_BYTE,patch);
+   gl.generateMipmap(gl.TEXTURE_2D);dirty=true;
+ }
+ if(!src){ctx.drawImage(atlas,1024,1536,512,512,0,0,512,512);apply();return;}
+ const slide=new Image();
+ slide.onload=()=>{ctx.drawImage(slide,0,0,512,512);apply();};
+ slide.src=src;
+}
 atlas.onload=async()=>{try{labTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,labTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TAVModels.sharpen(gl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse atau tekan ← → untuk melihat';await loadWorkstations();await service.init(gl,program);
  utilities=await TAVUtilities(gl,program,setSceneAttrib,obstacles,()=>dirty=true,workstationModels.window,desks);
+ computers=TAVComputers(desks,[tdX,tdZ+.35],clearMotion,changeTV);
+
+ robotics=TAVRobotics(robots,canvas,computers,clearMotion);
  play.init(gl,service,canvas);
  try{initPrinting();}catch(error){console.error(error);info.textContent='Cetak 3D tidak tersedia. Coba muat ulang.';}
  setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);window.TAVRemote.init().catch(console.warn);window.TAVExperience.ready();dirty=true;requestAnimationFrame(draw)}catch(e){console.error(e);window.TAVExperience.fail('Aset GLB gagal dimuat. Muat ulang halaman.')}};atlas.onerror=()=>{info.textContent='Tekstur lab gagal dimuat. Periksa folder assets.';window.TAVExperience.fail(info.textContent)};atlas.src='./assets/textures/lab.png?v=18';
