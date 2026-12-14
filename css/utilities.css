@@ -1,0 +1,38 @@
+/* Keep the exploration controls and the door action on their own row. */
+#utilityPanel{
+ position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right));
+ bottom:max(76px,calc(64px + env(safe-area-inset-bottom)));
+ display:grid;justify-items:end;gap:6px;pointer-events:none;
+ font:600 13px/1.2 system-ui,sans-serif;color:#f2fcf8;
+}
+.utilityActions,#cupLevel{
+ display:flex;align-items:center;gap:5px;background:#122827ed;
+ padding:5px;border-radius:13px;border:1px solid #a8d8ca55;box-shadow:0 4px 14px #071b1a29;
+}
+#utilityPanel button{
+ pointer-events:auto;touch-action:manipulation;cursor:pointer;
+ color:#effbf6;min-height:41px;padding:8px 13px;font:inherit;
+ border:1px solid #c3e3d652;border-radius:9px;background:#284442;
+}
+#utilityPanel #waterAction{background:#90e4d8;color:#102f30}
+#utilityPanel #waterAction.running{background:#ffd087}
+#utilityPanel #utilityReset{background:none;color:#f3cc89;border-color:transparent}
+#utilityPanel button:hover{filter:brightness(1.14)}
+#utilityPanel button:active{transform:translateY(1px)}
+#utilityPanel button:focus-visible{outline:2px solid #ffd087}
+#cupLevel{padding:8px 13px;gap:10px}
+#cupLevel progress{width:100px;height:9px;accent-color:#73ddd6}
+#cupLevel output{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+@media (min-height:541px) and (pointer:fine){
+ body:has(#utilityPanel:not([hidden])) #info{top:16px;bottom:auto;max-width:40vw}
+}
+.is-printing #utilityPanel,body:has(#remotePanel:not([hidden])) #utilityPanel,
+body:has(#serviceHUD:not([hidden])) #utilityPanel{display:none}
+@media (max-height:540px),(pointer:coarse){
+ #utilityPanel{bottom:max(61px,calc(53px + env(safe-area-inset-bottom)));right:max(12px,env(safe-area-inset-right));font-size:12px}
+ #utilityPanel button{padding:7px 10px;min-height:38px}
+}
+@media (max-width:620px){
+ .utilityActions{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 155px)}
+ #utilityPanel button{padding:6px;font-size:11px}
+}
