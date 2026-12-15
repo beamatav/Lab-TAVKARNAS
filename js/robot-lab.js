@@ -139,7 +139,7 @@ function createRobotics(robots,canvas,computers,clearInput,engine,Panel,pixels){
    const near=available&&(inspected||x>=-2.62&&x<=1.95&&z>=-2.55&&z<=4.5);
    const hide=active||!near;
    if(entry.hidden!==hide)entry.hidden=hide;
-   const hideQuick=hide||!(robots[0].running||robots[1].running);
+   const hideQuick=active||!(robots[0].running||robots[1].running);
    if(quick.hidden!==hideQuick)quick.hidden=hideQuick;
    if(active)aim(dt,aspect);
    if(t>=refresh){

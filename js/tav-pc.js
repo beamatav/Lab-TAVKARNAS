@@ -1,5 +1,5 @@
 // V24. One lazily opened desktop per seat. The lab stays accessible if the OS is unavailable.
-window.TAVComputers=function(desks,teacher,lock,display,printers){
+window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
  const dock=document.createElement('div'),screen=document.createElement('section');
  dock.id='pcDock';dock.hidden=true;
  dock.innerHTML='<button type="button" id="pcSit"></button>';
@@ -7,7 +7,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
  screen.innerHTML='<div><strong id="pcLabel"></strong><button type="button" id="pcStand">Berdiri</button></div><aside id="pcWait" role="status"><span></span><button type="button" hidden>Coba lagi</button></aside>';
  document.body.append(dock,screen);
  const sit=dock.firstChild,label=screen.querySelector('strong'),wait=screen.querySelector('aside'),retry=wait.lastChild;
- const stations=desks.map((d,i)=>({x:d.x-d.s*.72,z:d.monitorZ,name:'PC '+String(i+1).padStart(2,'0')}));
+ const stations=desks.map(d=>({x:d.x-d.s*.72,z:d.monitorZ,name:'PC '+String(d.id).padStart(2,'0')}));
  stations.push({x:teacher[0],z:teacher[1],name:'PC Guru',teacher:true});
  let robot=null,channel=null,sequence=0;
  let nearest=null,current=null,visit=0,lastSync=0;
@@ -33,7 +33,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
      return;
    }
    seat.frame.hidden=false;
-   tell(seat,'tav:seat',{name:seat.name,teacher:!!seat.teacher,jobs:printers.list()});
+   tell(seat,'tav:seat',{electronics:1,name:seat.name,teacher:!!seat.teacher,jobs:printers.list()});
    seat.frame.focus();
  }
  function mount(seat){
@@ -54,7 +54,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
        desktop.boot();clearTimeout(timer);seat.ready=true;seat.failed=false;show(seat);
      }catch(e){console.warn('TAV OS',e);fail();}
    });
-   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=25p1';
+   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=26p1';
    screen.append(frame);
  }
  function enter(){
@@ -77,6 +77,9 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
  window.addEventListener('message',async e=>{
    const seat=current,m=e.data,token=visit;
    if(!seat?.ready||e.origin!==location.origin||e.source!==seat.frame.contentWindow||m?.visit!==token)return;
+   if(m.type==='TAV_ELECTRONICS_OPEN'&&m.version===1&&m.seat===seat.name&&!seat.frame.hidden&&!document.hidden){
+     leave();electronics();return;
+   }
    const here=()=>current===seat&&visit===token;
    if(m.type==='TAV_ROBOT_CMD'){receiveRobot(seat,m);return;}
    if(m.type==='TAV_TV_OUTPUT'){
