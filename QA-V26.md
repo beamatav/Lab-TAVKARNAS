@@ -1,0 +1,39 @@
+# QA V26 · Playable Preview
+
+**Status pengujian sebagian.** Kandidat ini belum disetujui pada Android fisik. V25 tetap acuan stabil.
+
+| Item | Hasil |
+|---|---|
+| Baseline | `beamatav/Lab-TAVKARNAS` main `0155b2c71018b632e2006d550dff59d8fdab53b7`. Sama dengan snapshot handoff saat diperiksa ulang. |
+| Lingkungan | Linux Debian, Chromium 156.0.8078.79 headless, Playwright, SwiftShader, HTTP lokal pada subfolder. Emulasi sentuh memakai konteks mobile dan input CDP. |
+| Perubahan | 41 ADD, 6 REPLACE, 0 DELETE. Daftar lengkap dalam README-V26.md. |
+| Publikasi | Belum diunggah. Tidak ada commit remote, push, deploy atau perubahan konfigurasi. |
+| Bukti | Tangkapan layar V25 dan V26 tersedia terpisah dari ZIP patch. |
+
+## Hasil yang teramati
+
+- **Boot dan pemulihan.** V25 bersih dan V26 dapat masuk lewat HTTP. Pemuatan pertama `js/electronics.js` sengaja diblokir. Satu kegagalan jaringan memang diharapkan pada uji ini. TAVBoot tetap siap, penjelajahan dan akses PC01 tetap tersedia. Tutup pesan, kembali ke meja dan tekan Coba lagi untuk memulihkan modul. Terdapat satu dialog sesudah lima siklus buka dan Esc.
+- **Ruang.** Kamera dari lintasan memperlihatkan TV, PC04 lama dan lemari piala. Pada V26 posisi yang sama memuat satu workbench. PC01, PC02, PC03, PC05, PC06 dan Guru dapat diduduki. Menu PC04 dihapus. Posisi kursi dan interaksi lama PC04 tidak diberikan ke modul PC atau utilitas. TV dan piala tidak dipindahkan.
+- **Aset.** CRC paket masukan dan hash SHA-256 di manifest cocok. Sembilan model utama dimuat sesudah lab siap. Semua 19 GLB individual berhasil dimuat dalam uji inventaris. Tampilan 3D dari delapan modul serta meja diperiksa. Ketukan di kabinet 3D mengenali laci DIODE. Laci yang terbuka bergerak bersama label dan isi. Tidak ada kesalahan WebGL pada pembacaan akhir pengujian. Pemeriksaan visual terbatas pada sudut kamera yang direkam.
+- **Simulasi.** Sumber mati menghasilkan tanda —. Nilai DC 4 V terbaca 4,00 V. Perubahan frekuensi dan amplitudo mengubah grafik CH1. Tahan membekukan gambar dan Jalankan memperbaruinya. Latihan pasif terbaca 220 Ω, jalur kontinuitas terhubung dan beralih ke OL saat sumber diaktifkan. Uji tombol mengubah indikator LED. Pindah, urungkan, pemilihan seluruh 24 laci melalui panel, penolakan sumber yang tidak sesuai dan tautan ke diri sendiri berhasil.
+- **Trainer.** BLINK berjalan, PWM 60 mengubah indikator menjadi 60, jeda dan reset kembali ke IDLE. INPUT ESP32 menghasilkan 3,30 V saat aktif. Teks perintah di luar subset ditolak. Bunyi kontinuitas belum diverifikasi melalui speaker fisik.
+- **Penyimpanan.** Simpan, buka, ekspor dan impor kembali JSON berhasil. JSON rusak, versi salah, angka tidak terbatas, data melebihi batas dan kegagalan kuota buatan ditangani tanpa menimpa isi lokal yang sudah tersimpan. Kunci lain yang disiapkan untuk uji tetap sama.
+- **TAV OS.** Semua aplikasi terbuka pada PC Guru — Slicer, Arduino IDE, Circuit Studio, Robot Studio, File Explorer, Browser, Presentation Center, Notepad, Calculator dan Settings. Salin–tempel berhasil di editor Arduino, Notepad dan kotak program Electronics. Desktop mengirim pintasan EL dan keluar dari kursi. Pesan uji dengan sesi lama, kursi salah atau sumber jendela salah tidak membuka modul. Slide dan pemulihan Safety Gate menerima dua balasan sukses. Uji buka aplikasi tidak mencakup setiap fungsi internal.
+- **Printer dan robot.** Ender dan Kingroon mencetak bersamaan. Saat dialog Electronics aktif progres tercatat berubah dari 27% dan 16% menjadi 73% dan 61%, lalu keduanya selesai. Rak hasil dapat dibuka. Kedua robot dapat dipilih dalam Auto, Manual dan Duo. Mulai, jeda, Stop, Stop semua, kamera Follow, Observer, Inspection dan Top Down diuji. Robot merah merespons tombol arah sentuh dan kembali READY setelah dilepas. Stop semua masih tersedia saat kembali dari Electronics.
+- **Fasilitas V25.** Buka dan tutup pintu, freezer, jendela, pilih dan isi gelas, masuk dan keluar workshop berhasil. Remote AC menerima daya, 25 → 26 → 25 °C dan kembali ke LCD kosong saat dimatikan. Joystick bergerak lalu netral baik sesudah lepas maupun pembatalan sentuhan.
+- **HUD.** Pemeriksaan kotak tombol, posisi layar, sasaran sentuhan dan lebar halaman pada 720×360, 812×375, 844×390, 889×400 dan 1280×720 mencakup printer, utilitas, lintasan, PC03, dispenser, guru, remote, meja elektronik, dialog dan rak. Tidak ada pasangan kontrol yang diuji saling menutupi setelah perbaikan. Pada 390×844 gerbang rotasi V25 tampil. Kembali ke landscape memulihkan lab. HD dan Ringan diuji bergantian di sepanjang rangkaian ukuran, tanpa mengulang setiap skenario dalam semua kombinasi mode. Masuk dan keluar fullscreen diuji dalam emulasi.
+- **Tekan lama.** Uji 1,25 detik di status dua printer, Pilih gelas, joystick, Robotics Lab, Duduk dan tombol Generator memberikan seleksi kosong. Pemeriksaan tambahan atas event contextmenu dan selectstart membuktikan pencegahan pada elemen tersebut. Editor tetap dapat diseleksi. V25 menunjukkan tumpang tindih di lokasi Freezer & dispenser. V25 pada desktop emulasi mengizinkan seleksi status cetak tetapi tidak memunculkan menu Google Android.
+- **Loop dan waktu.** Electronics memakai loop lab dan tidak membuat interval atau RAF kedua. CDP menghitung listener pada window, document, kanvas, joystick, dialog dan konten masing-masing 30, 7, 19, 5, 3 dan 6 sebelum dan sesudah lima siklus. Sampel singkat sembilan jarak antarbingkai RAF desktop di renderer perangkat lunak berada di rentang 233–317 ms. Angka ini menunjukkan keterbatasan lingkungan pengujian dan tidak dapat digunakan untuk memperkirakan performa GPU HP.
+
+## Pemeriksaan paket
+
+Hasil ekstraksi di atas salinan V25 bersih cocok dengan isi kandidat untuk seluruh berkas. CRC ZIP lulus. Semua 50 aset V25 identik berdasarkan SHA-256. Sebanyak 28 GLB dan enam JSON yang ditambahkan cocok dengan manifest sumber. Delapan posisi alat sesuai dengan node GLB dan tidak saling berpotongan berdasarkan kotak batas tertutup dalam data penempatan. Dua puluh empat grup laci kabinet memiliki enam anak per grup dan tiga laci meja masing-masing memiliki empat anak. Jumlah titik metadata yang diperiksa adalah 830 untuk breadboard, 32 Arduino, 30 ESP32 dan 53 komponen.
+
+Semua file patch dapat diambil lewat HTTP lokal pada subfolder dengan penulisan nama yang sesuai. Pada uji ulang hasil ekstraksi, lab menyelesaikan boot, 100 ID DOM saat eksplorasi unik, dan pilihan PC siswa tepat pc1, pc2, pc3, pc5, pc6. Seret laci 5 ke tab Breadboard memilih LED Red. Seret token pertama ke sel A40 memindahkan LED. Urungkan, tampilan gelombang 3D, pembacaan DC 4,00 V, akses PC03 dan mulai serta Stop semua robot Duo diuji kembali. TAVBoot tidak melaporkan masalah dan pembacaan WebGL terakhir bernilai 0.
+
+## Batas uji dan pemeriksaan pemilik
+
+1. Belum ada uji Android fisik, menu Google Chrome asli, layar berponi, performa GPU, konsumsi daya, atau sesi panjang. Ulangi pada HP dalam dua kualitas. Tekan status Ender siap dan KP3S selama dua detik. Pastikan tidak ada gagang seleksi. Di Freezer & dispenser, coba Pilih gelas sementara Robotics Lab terlihat. Uji keyboard layar dan impor berkas dari penyimpanan HP.
+2. Ulangi pemeriksaan visual terhadap permukaan transparan, keterbacaan layar, jalur robot dan jarak terhadap laci. Tidak semua sudut, titik sentuh dan pasangan komponen telah dicoba. Editor memakai subset simbolik dan penempatan virtual. Tidak semua tombol dekoratif GLB memiliki perintah.
+3. Belum ada pengujian produksi GitHub Pages, audit penuh seluruh alur sepuluh aplikasi, seluruh resep printer, atau seluruh puzzle servis. Simpanan proyek memakai satu slot browser dan ekspor JSON. Tidak ada integrasi otomatis ke File Explorer.
+4. Tidak ada permintaan aset baru untuk cakupan ini. Laci tanpa padanan individual memang dinyatakan tidak tersedia. Jangan mengganti isinya dengan model lain.
