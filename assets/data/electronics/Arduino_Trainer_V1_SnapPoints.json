@@ -1,0 +1,456 @@
+{
+  "asset": "Arduino_Trainer_V1.glb",
+  "units": "m",
+  "axis": "Y up",
+  "purpose": "virtual game anchors only; not hardware wiring documentation",
+  "anchors": [
+    {
+      "id": "SCL",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.0204,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "SDA",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.01786,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "AREF",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.01532,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "GND_D",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.01278,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D13",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.01024,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D12",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.0077,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D11",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.00516,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D10",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -0.00262,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D9",
+      "group": "DIGITAL_A",
+      "position_m": [
+        -8e-05,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D8",
+      "group": "DIGITAL_A",
+      "position_m": [
+        0.00246,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D7",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.0065,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D6",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.00904,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D5",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.01158,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D4",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.01412,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D3",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.01666,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D2",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.0192,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D1",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.02174,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "D0",
+      "group": "DIGITAL_B",
+      "position_m": [
+        0.02428,
+        0.011325,
+        -0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "NC",
+      "group": "POWER",
+      "position_m": [
+        -0.0137,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "IOREF",
+      "group": "POWER",
+      "position_m": [
+        -0.01116,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "RESET",
+      "group": "POWER",
+      "position_m": [
+        -0.00862,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "3V3",
+      "group": "POWER",
+      "position_m": [
+        -0.00608,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "5V",
+      "group": "POWER",
+      "position_m": [
+        -0.00354,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "GND_1",
+      "group": "POWER",
+      "position_m": [
+        -0.001,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "GND_2",
+      "group": "POWER",
+      "position_m": [
+        0.00154,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "VIN",
+      "group": "POWER",
+      "position_m": [
+        0.00408,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A0",
+      "group": "ANALOG",
+      "position_m": [
+        0.015,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A1",
+      "group": "ANALOG",
+      "position_m": [
+        0.01754,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A2",
+      "group": "ANALOG",
+      "position_m": [
+        0.02008,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A3",
+      "group": "ANALOG",
+      "position_m": [
+        0.02262,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A4",
+      "group": "ANALOG",
+      "position_m": [
+        0.02516,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "A5",
+      "group": "ANALOG",
+      "position_m": [
+        0.0277,
+        0.011325,
+        0.0231
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

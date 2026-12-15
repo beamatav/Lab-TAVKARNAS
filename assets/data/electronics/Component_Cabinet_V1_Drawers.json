@@ -1,0 +1,415 @@
+{
+  "asset": "Component_Cabinet_V1.glb",
+  "units": "m",
+  "axis": "Y-up, +Z front",
+  "drawers": [
+    {
+      "id": 1,
+      "node": "Drawer_01",
+      "category": "RESISTOR",
+      "closed_position_m": [
+        -0.2,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_01_Handle",
+      "contents_node": "Drawer_01_Contents"
+    },
+    {
+      "id": 2,
+      "node": "Drawer_02",
+      "category": "RESISTOR KIT",
+      "closed_position_m": [
+        -0.12,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_02_Handle",
+      "contents_node": "Drawer_02_Contents"
+    },
+    {
+      "id": 3,
+      "node": "Drawer_03",
+      "category": "CAPACITOR",
+      "closed_position_m": [
+        -0.04,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_03_Handle",
+      "contents_node": "Drawer_03_Contents"
+    },
+    {
+      "id": 4,
+      "node": "Drawer_04",
+      "category": "CERAMIC CAP",
+      "closed_position_m": [
+        0.04,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_04_Handle",
+      "contents_node": "Drawer_04_Contents"
+    },
+    {
+      "id": 5,
+      "node": "Drawer_05",
+      "category": "LED RED",
+      "closed_position_m": [
+        0.12,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_05_Handle",
+      "contents_node": "Drawer_05_Contents"
+    },
+    {
+      "id": 6,
+      "node": "Drawer_06",
+      "category": "LED GREEN",
+      "closed_position_m": [
+        0.2,
+        0.2405,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_06_Handle",
+      "contents_node": "Drawer_06_Contents"
+    },
+    {
+      "id": 7,
+      "node": "Drawer_07",
+      "category": "LED BLUE",
+      "closed_position_m": [
+        -0.2,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_07_Handle",
+      "contents_node": "Drawer_07_Contents"
+    },
+    {
+      "id": 8,
+      "node": "Drawer_08",
+      "category": "DIODE",
+      "closed_position_m": [
+        -0.12,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_08_Handle",
+      "contents_node": "Drawer_08_Contents"
+    },
+    {
+      "id": 9,
+      "node": "Drawer_09",
+      "category": "TRANSISTOR",
+      "closed_position_m": [
+        -0.04,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_09_Handle",
+      "contents_node": "Drawer_09_Contents"
+    },
+    {
+      "id": 10,
+      "node": "Drawer_10",
+      "category": "IC / LOGIC",
+      "closed_position_m": [
+        0.04,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_10_Handle",
+      "contents_node": "Drawer_10_Contents"
+    },
+    {
+      "id": 11,
+      "node": "Drawer_11",
+      "category": "PUSH BUTTON",
+      "closed_position_m": [
+        0.12,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_11_Handle",
+      "contents_node": "Drawer_11_Contents"
+    },
+    {
+      "id": 12,
+      "node": "Drawer_12",
+      "category": "SWITCH",
+      "closed_position_m": [
+        0.2,
+        0.1755,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_12_Handle",
+      "contents_node": "Drawer_12_Contents"
+    },
+    {
+      "id": 13,
+      "node": "Drawer_13",
+      "category": "JUMPER RED",
+      "closed_position_m": [
+        -0.2,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_13_Handle",
+      "contents_node": "Drawer_13_Contents"
+    },
+    {
+      "id": 14,
+      "node": "Drawer_14",
+      "category": "JUMPER BLUE",
+      "closed_position_m": [
+        -0.12,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_14_Handle",
+      "contents_node": "Drawer_14_Contents"
+    },
+    {
+      "id": 15,
+      "node": "Drawer_15",
+      "category": "PIN HEADER",
+      "closed_position_m": [
+        -0.04,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_15_Handle",
+      "contents_node": "Drawer_15_Contents"
+    },
+    {
+      "id": 16,
+      "node": "Drawer_16",
+      "category": "CONNECTOR",
+      "closed_position_m": [
+        0.04,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_16_Handle",
+      "contents_node": "Drawer_16_Contents"
+    },
+    {
+      "id": 17,
+      "node": "Drawer_17",
+      "category": "SENSOR",
+      "closed_position_m": [
+        0.12,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_17_Handle",
+      "contents_node": "Drawer_17_Contents"
+    },
+    {
+      "id": 18,
+      "node": "Drawer_18",
+      "category": "LDR",
+      "closed_position_m": [
+        0.2,
+        0.1105,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_18_Handle",
+      "contents_node": "Drawer_18_Contents"
+    },
+    {
+      "id": 19,
+      "node": "Drawer_19",
+      "category": "BUZZER",
+      "closed_position_m": [
+        -0.2,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_19_Handle",
+      "contents_node": "Drawer_19_Contents"
+    },
+    {
+      "id": 20,
+      "node": "Drawer_20",
+      "category": "POTENTIOMETER",
+      "closed_position_m": [
+        -0.12,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_20_Handle",
+      "contents_node": "Drawer_20_Contents"
+    },
+    {
+      "id": 21,
+      "node": "Drawer_21",
+      "category": "OLED MODULE",
+      "closed_position_m": [
+        -0.04,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_21_Handle",
+      "contents_node": "Drawer_21_Contents"
+    },
+    {
+      "id": 22,
+      "node": "Drawer_22",
+      "category": "PCB MODULE",
+      "closed_position_m": [
+        0.04,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_22_Handle",
+      "contents_node": "Drawer_22_Contents"
+    },
+    {
+      "id": 23,
+      "node": "Drawer_23",
+      "category": "SPACER",
+      "closed_position_m": [
+        0.12,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_23_Handle",
+      "contents_node": "Drawer_23_Contents"
+    },
+    {
+      "id": 24,
+      "node": "Drawer_24",
+      "category": "SCREW KIT",
+      "closed_position_m": [
+        0.2,
+        0.0455,
+        0
+      ],
+      "open_offset_m": [
+        0,
+        0,
+        0.085
+      ],
+      "handle_node": "Drawer_24_Handle",
+      "contents_node": "Drawer_24_Contents"
+    }
+  ]
+}
