@@ -1,0 +1,54 @@
+/* V26 exploration HUD. Keep printer nodes in their delegated event root. */
+:root{--ht:max(8px,env(safe-area-inset-top));--hb:max(8px,env(safe-area-inset-bottom));--hl:max(12px,env(safe-area-inset-left));--hr:max(12px,env(safe-area-inset-right))}
+:is(canvas,button,header,footer,section,#info,#pad,#printing,#utilityPanel,#topControls,#serviceHUD,.rb,#elDialog){
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none
+}
+:is(input,textarea,select,option,[contenteditable],pre,code,.CodeMirror,.monaco-editor,[data-selectable]){
+ user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default
+}
+button{touch-action:manipulation}
+:focus-visible{outline:3px solid #ffca72;outline-offset:2px}
+body>header{top:var(--ht);left:var(--hl);padding:6px 12px;max-width:165px}
+body>header h1{font-size:16px}
+body>header small{font-size:10px}
+body #topControls{top:var(--ht);right:var(--hr);gap:8px}
+body #topControls button,body #spot,#actions button{min-height:44px;min-width:44px}
+body #info,body:has(#utilityPanel:not([hidden])) #info{top:var(--ht);bottom:auto;width:max-content;max-width:calc(100vw - 354px - var(--hl) - var(--hr));overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:500 12px/15px system-ui;padding:7px 12px}
+body #pad{left:var(--hl);bottom:var(--hb)}
+body>footer,body:has(#serviceOpen:not([hidden])) footer{bottom:var(--hb);right:var(--hr);display:grid;gap:9px;justify-items:end;max-width:calc(100vw - 155px);pointer-events:none}
+body #spot{pointer-events:auto;max-width:min(270px,46vw);padding:8px;font-size:13px}
+#actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-height:calc(100dvh - var(--hb) - var(--ht) - 112px);overflow:auto;max-width:100%;pointer-events:auto;overscroll-behavior:contain}
+#actions>*{flex:none}
+#actions :is(#rbEntry,#rbQuick,#utilityPanel,#pcDock),#actions>button{position:static;margin:0!important;font-size:12px}
+#actions #utilityPanel{gap:8px}
+#actions #rbEntry{order:5}
+#actions #rbQuick{order:-2}
+#actions #elEnter{background:#83e5d6;color:#09282b;font-weight:700}
+#printing #prDock,#printing #prCarry{top:calc(var(--ht) + 64px);bottom:auto;left:var(--hl);right:auto;align-items:flex-start;gap:8px}
+#printing #prCarry{left:calc(var(--hl) + 145px)}
+#printing #prMini{height:54px;width:74px}
+#printing #prDock button,#printing #prCarry button{min-height:44px}
+body:is(.rb-open,.in-service,.is-printing,:has(#pcScreen:not([hidden])),:has(#elDialog[open]))>:is(footer,header,#info,#pad,#topControls),
+body:is(.rb-open,.in-service,:has(#pcScreen:not([hidden])),:has(#elDialog[open])) :is(#prDock,#prCarry),
+body:has(#remotePanel:not([hidden])) :is(#actions,#prDock,#prCarry){display:none!important}
+#elDialog{background:#10242a;color:#edfafa;border:1px solid #42646b;max-width:96vw;padding:14px;border-radius:12px}
+.elBar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:580px){body #info{visibility:hidden}body>header small{display:none}}
+#actions #robotAlert{position:static!important;transform:none!important;max-width:280px!important}
+body:has(#elEnter:not([hidden])) #remotePickup{display:none}
+#actions #rbQuick{order:-3}
+#actions:has(#rbQuick:not([hidden])){scroll-padding-top:52px}
+#actions #utilityPanel,.utilityActions{gap:8px}
+body #remotePanel{max-height:calc(100dvh - var(--ht) - var(--hb));gap:4px}
+body #remoteStage{height:min(470px,calc(100dvh - 111px - var(--ht) - var(--hb)));flex:none}
+body #remoteClose{min-height:40px}
+/* Preserve the center of each AC hotspot, separate neighboring hit areas. */
+#remoteStage .acHotspot{width:17%;min-height:16%}
+#remoteStage.model-ready .acHotspot{width:29%;height:19%}
+#remoteStage.model-ready .acMinus{left:18%}
+#remoteStage.model-ready .acPlus{left:82%}
+#prBrief{max-width:138px;white-space:normal}
+#actions:has(#rbQuick:not([hidden])):has(#utilityPanel:not([hidden])) #rbEntry{display:none}
+#actions button,#actions #pcSit{touch-action:manipulation}
+#elEnter{white-space:nowrap}
+body:has(#elDialog[open]) #prToast,body.rb-open #prToast,body:has(#pcScreen:not([hidden])) #prToast{display:none}

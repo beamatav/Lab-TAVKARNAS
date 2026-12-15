@@ -1,0 +1,46 @@
+#elDialog[open]{display:flex;flex-direction:column;width:min(940px,calc(100vw - var(--hl) - var(--hr)));height:min(640px,calc(100dvh - var(--ht) - var(--hb)));padding:0;overflow:hidden;background:#102129;box-shadow:0 10px 40px #0006;font:500 14px/1.4 system-ui}
+#elDialog::backdrop{background:#03111899}
+#elDialog .elBar{padding:6px 14px;background:#17323a;color:#95ffec;font-size:18px}
+#elDialog :is(button,select,textarea,input){font:inherit;min-width:0;max-width:100%;border:1px solid #45636d;border-radius:8px;color:#edfaff;background:#203c46;padding:7px 12px;min-height:44px;cursor:pointer}
+#elDialog button:hover{border-color:#a7ffef}
+#elDialog .on,#elDialog #elClose{background:#8aead8;color:#06252c;font-weight:700}
+#elContent{display:flex;flex-direction:column;min-height:0;flex:1}
+#elBody{display:grid;grid-template-columns:155px 1fr;flex:1;min-height:0;border-block:1px solid #38525b}
+#elBody nav,#elBody article{min-width:0;overflow:auto;padding:12px;overscroll-behavior:contain}
+#elBody nav{display:flex;flex-direction:column;gap:8px;background:#0a1920}
+#elBody nav button{text-align:left}
+.elRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#elContent>.elRow{padding:0 12px}
+#elDialog label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#b7d4da}
+#elDialog label:has(input[type=range]){flex:1 1 140px}
+#elDialog input[type=range],#elDialog textarea{width:100%;accent-color:#79dfcb;margin:0;padding:0}
+#elDialog textarea{padding:10px;font:16px monospace;cursor:text}
+#elDialog progress{accent-color:#6ef0d6}
+#elDialog p,#elStatus{color:#b5cdd4;font-size:13px}
+#elStatus{padding:6px 12px;max-height:52px;overflow:auto;overflow-wrap:anywhere}
+#elDialog output{display:block;background:#081b21;color:#88f7de;padding:14px;border-radius:9px;font:600 clamp(16px,2vw,26px) monospace}
+#elTrace{width:100%;height:clamp(120px,26dvh,200px)}
+#elTrace+output{font-size:14px;padding:8px}
+#elDialog .nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#elDialog .nodes button{padding:6px;font-size:12px;overflow-wrap:anywhere;-webkit-user-drag:element}
+#elDialog .glow{color:#ffb344;background:#07303a}
+#elDialog[open].inspect{inset:var(--ht) var(--hr) auto auto;width:fit-content;height:fit-content;margin:0}
+#elDialog[open].inspect::backdrop{background:transparent}
+#elDialog.inspect :is(#elBody,#elStatus,.elRow>:not([data-cmd=inspect])){display:none}
+@media(max-height:500px),(max-width:680px){
+ #elDialog[open]{font-size:12px}
+ #elBody{grid-template-columns:116px 1fr}
+ #elBody nav,#elBody article{padding:7px}
+ #elDialog :is(button,select){padding:6px 9px}
+ #elDialog .elBar{padding:3px 10px;font-size:14px}
+ #elContent>.elRow{margin:4px 0}
+ #elStatus{font-size:11px}
+}
+@media(max-width:540px){#elDialog .nodes{grid-template-columns:repeat(2,1fr)}}
+#elDialog #elBody nav{position:relative}
+#elDialog[open].inspect{max-width:28vw;overflow:visible}
+#elDialog.inspect .elBar{font-size:13px;padding:4px 7px;gap:6px}
+#elDialog.inspect #elContent{padding:5px 7px;gap:4px}
+#elDialog.inspect small{color:#d6eee7;letter-spacing:0;overflow-wrap:anywhere}
+#elDialog.inspect #elClose{padding:4px 8px}
+#elDialog.inspect .elBar strong{font-size:clamp(10px,1.5vw,14px)}
