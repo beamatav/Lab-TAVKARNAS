@@ -35,7 +35,7 @@
 .rb-dir button:nth-child(2){grid-column:1}
 .rb-feedback{position:absolute;background:#0e2330ee;color:#ffda91;z-index:3;left:50%;top:70px;transform:translateX(-50%);padding:7px 12px;border-radius:7px;white-space:nowrap;pointer-events:none}
 #rbEntry,#rbQuick{position:fixed;bottom:max(76px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));z-index:5;letter-spacing:.045em;box-shadow:0 3px 12px #14303535}
-#rbQuick{right:max(166px,calc(env(safe-area-inset-right) + 156px))}
+#rbQuick{right:max(190px,calc(env(safe-area-inset-right) + 185px))}
 #rbWorld{position:fixed;inset:0;z-index:40;pointer-events:none;--space:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
 #rbWorld .rb-pane,#rbWorld .rb-nav{pointer-events:auto;position:absolute}
 #rbWorld .rb-nav{right:var(--space);top:10px}
@@ -46,8 +46,8 @@
 #rbWorld .rb-ops{right:var(--space);bottom:12px}
 #rbWorld .rb-dir{bottom:72px;right:var(--space)}
 #rbWorld [data-view=leave]{color:#bcece7}
-body.rb-open>:is(header,footer,#info,#topControls,#pad,#pcDock,#prDock,#utilityPanel,#prCarry){display:none!important}
-body:has(#prDock:not([hidden])) #pcDock{top:112px}
+body.rb-open>:is(header,footer,#info,#topControls,#pad,#pcDock,#prDock,#utilityPanel,#prCarry,#prMini,#prBrief){display:none!important}
+
 @media(max-width:970px),(max-height:510px){
  .rb,.rb-nav,#rbEntry,#rbQuick{font-size:12px}
  .rb button,.rb-nav button,.rb-nav select{padding:5px 8px}
@@ -78,3 +78,32 @@ body:has(#prDock:not([hidden])) #pcDock{top:112px}
  #rbWorld .rb-feedback{top:109px}
 }
 
+
+/* All selectors below apply only to the two robot views. */
+.rb button{white-space:nowrap}
+.rb [data-rb=stopAll],.rb [data-rb=resetAll]{color:#ffc6c6;border-color:#9c4750;background:#4b202b}
+.rb [data-rb=duo]{background:#47381e;border-color:#aa803e;color:#ffda8a}
+.rb [data-rb=start]:enabled{background:#7aedd5;color:#0b2429;border-color:#a8f6e8}
+.rb-other{border-top:1px solid #39505d;padding-top:6px;font-size:11px;letter-spacing:.025em}
+#rbWorld .rb-tune{max-height:calc(100dvh - 70px);touch-action:pan-y}
+.rb-tune button{min-height:34px}
+#rbWorld .rb-feedback{top:67px;font-weight:600;max-width:45vw;text-align:center;white-space:normal}
+.rb :is(button,select){transition:background-color .12s,border-color .12s}
+#rbWorld .rb-stats{min-width:205px}
+.rb-motors,.rb-sensors,.rb-title{font-variant-numeric:tabular-nums}
+@media(max-height:510px){
+ .rb-tune label{font-size:12px}
+ #rbWorld .rb-tune small{display:none}
+ .rb-tune input{margin:1px 0}
+ #rbWorld .rb-tune{gap:5px}
+ #rbWorld .rb-nav select{width:116px}
+ #rbWorld .rb-ops{bottom:8px}
+ #rbWorld .rb-stats{bottom:8px;min-width:181px}
+}
+@media(max-width:670px){
+ #rbWorld .rb-nav{top:58px}
+ #rbWorld .rb-select{width:calc(100% - 2 * var(--space))}
+ #rbWorld .rb-ops{font-size:10px}
+}
+.rb button[data-rb=start]:disabled{color:#d1e9ed;background:#253e4c;border-color:#588590;opacity:.84}
+#rbWorld .rb-tune{width:min(239px,80vw)}

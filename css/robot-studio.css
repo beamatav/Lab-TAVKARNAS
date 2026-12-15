@@ -35,3 +35,61 @@
  #map25{height:35dvh}
  #remote25{max-height:none}
 }
+
+#remote25 .rb-select,#remote25 .rb-ops{gap:4px}
+#remote25 .rb-select button,#remote25 .rb-ops button{font-size:12px;padding-inline:6px}
+#remote25 .rb-select i{margin-right:4px}
+#remote25 .rb-stats{gap:5px}
+#remote25 .rb-tune{width:100%;position:absolute;top:53px;left:0;max-height:calc(100dvh - 102px);overflow:auto;gap:6px}
+#remote25 .rb-dir{flex-shrink:0}
+#remote25 .rb-feedback{position:fixed;top:46px;left:16px;transform:none;max-width:40vw}
+#studioLive{grid-template-columns:minmax(0,1fr) clamp(352px,36vw,388px)}
+#studioTabs #connection{font-size:11px}
+#studioTabs [data-online=true]{color:#75f8bf}
+#field{position:relative}
+#field canvas{min-width:0;max-width:100%}
+#localEditor{height:calc(100dvh - 46px);overflow:auto}
+@media(max-height:410px){
+ #remote25{gap:4px}
+ #remote25 .rb-stats{gap:3px;padding:5px 9px}
+ #remote25 .rb-title,#remote25 .rb-read,#remote25 .rb-lap{font-size:11px}
+ #remote25 .rb-other{padding-top:3px;font-size:10px}
+ #remote25 .rb-tune small{display:none}
+ #remote25 button{min-height:33px}
+ #remote25 .rb-dir{order:0}
+ #remote25 .rb-ops{order:3}
+ #remote25 .rb-dir button{min-height:37px}
+ #remote25:has(.rb-dir:not([hidden])) .rb-lap{display:flex}
+ #remote25:has(.rb-dir:not([hidden])) .rb-other{display:none}
+ #localEditor{height:calc(100dvh - 38px)}
+ #remote25 .rb-tune{top:48px;max-height:calc(100dvh - 90px)}
+ #map25{max-height:calc(100dvh - 50px)}
+ #field{padding:5px}
+}
+@media(max-width:640px){
+ #studioLive{grid-template-columns:1fr;height:auto;overflow:auto}
+ #studioTabs strong{display:none}
+}
+/* Short PC windows still need usable hit targets in the editor. */
+@media(max-height:550px) and (min-width:690px){
+ #localEditor .layout{padding:4px;gap:5px;grid-template-columns:minmax(0,1fr) 226px}
+ #localEditor .side{max-height:calc(100dvh - 51px)}
+ #localEditor .bar{padding:4px;gap:4px;font-size:11px}
+ #localEditor .bar strong,#localEditor .bar .tag{display:none}
+ #localEditor .bar button,#localEditor .bar select{font-size:12px;min-height:33px;padding:4px 7px}
+ #localEditor .canvaswrap{min-height:0}
+ #localEditor canvas#track{height:clamp(146px,calc(100dvh - 94px),302px);max-height:none;object-fit:contain}
+ #localEditor:has(#editbar[style*="flex"]) canvas#track{height:clamp(130px,calc(100dvh - 132px),285px)}
+ #localEditor:has(#editbar[style*="flex"]) .bar:first-child :is(#run,#pause,#reset,#edit){display:none}
+}
+@media(max-height:290px) and (min-width:641px){
+ #remote25{gap:3px;padding:3px 5px}
+ #remote25 .rb-pane{padding:3px 5px}
+ #remote25:has(.rb-dir:not([hidden])) .rb-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;padding:6px 9px}
+ #remote25 .rb-title,#remote25 .rb-read,#remote25 .rb-lap,#remote25 .rb-motors{gap:5px}
+ #remote25 .rb-sensors{gap:3px}
+ #remote25 .rb-sensors i{width:14px}
+ #remote25 .rb-dir button{min-height:38px}
+ #remote25 .rb-tune{padding:7px 10px;gap:3px}
+ #remote25 .rb-tune input{min-height:19px;margin:1px 0}
+}
