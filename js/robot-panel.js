@@ -1,5 +1,5 @@
 // Identical controls in the room and Robot Studio. The panel never integrates motion.
-window.TAVRobotPanel=function(host,send){
+function RobotPanel(host,send){
  host.classList.add('rb');
  const pick=k=>host.querySelector('[data-rb="'+k+'"]');
  const button=(id,label,extra='')=>'<button type="button" data-rb="'+id+'" '+extra+'>'+label+'</button>';
@@ -10,7 +10,8 @@ window.TAVRobotPanel=function(host,send){
  ];
  host.innerHTML=`
  <div class="rb-select rb-pane">
-   <div class="rb-group">${button('red','<i></i>RED')}${button('blue','<i></i>BLUE')}</div>
+   <div class="rb-group">${button('red','<i></i>Merah')}${button('blue','<i></i>Biru')}</div>
+   ${button('duo','Duo','title="Mulai dua robot dari START"')}
    <div class="rb-group">${button('auto','Auto')}${button('manual','Manual')}</div>
    ${button('tune','Setel','aria-expanded="false"')}
  </div>
@@ -19,7 +20,7 @@ window.TAVRobotPanel=function(host,send){
    ${properties.map(([key,label,hint])=>`<label title="${hint}">${label}<output data-rb="${key}Out"></output>
      <input data-rb="${key}" aria-label="${label}" type="range" min="0" max="100" step="1">
      <small>${hint}</small></label>`).join('')}
-   ${button('defaults','Pulihkan setelan')}
+   ${button('defaults','Pulihkan setelan')}${button('resetAll','Reset semua')}
  </section>
  <div class="rb-stats rb-pane">
    <div class="rb-title"><strong data-rb="status"></strong><b data-rb="time"></b></div>
@@ -27,8 +28,9 @@ window.TAVRobotPanel=function(host,send){
     <span data-rb="error" title="Simpangan terhadap garis"></span></div>
    <div class="rb-motors"><b data-rb="left"></b><b data-rb="right"></b></div>
    <div class="rb-lap"><span data-rb="progress"></span><span data-rb="laps"></span></div>
+   <div class="rb-other" data-rb="other"></div>
  </div>
- <div class="rb-ops rb-pane">${button('start','▶ Mulai')}${button('pause','Jeda')}${button('stop','Stop')}${button('reset','Reset')}</div>
+ <div class="rb-ops rb-pane">${button('start','▶ Mulai')}${button('pause','Jeda')}${button('stop','Stop')}${button('reset','Reset')}${button('stopAll','Stop semua')}</div>
  <div class="rb-dir rb-pane" data-rb="dir" hidden>
    ${button('up','↑','aria-label="Maju"')}${button('leftKey','←','aria-label="Belok kiri"')}
    ${button('down','↓','aria-label="Mundur"')}${button('rightKey','→','aria-label="Belok kanan"')}
@@ -62,7 +64,7 @@ window.TAVRobotPanel=function(host,send){
    if(!k)return;
    e.preventDefault();
    if(down){if(!e.repeat){keys.set(e.code||e.key,k);pulse();}}
-   else if(keys.delete(e.code||e.key))pulse();
+   else if(keys.delete(e.code||e.key))keys.size?pulse():send('release');
  }
  for(const [name,dir] of Object.entries(directions)){
    const el=pick(name);
@@ -70,18 +72,18 @@ window.TAVRobotPanel=function(host,send){
      if(!manual)return;
      e.preventDefault();el.setPointerCapture(e.pointerId);keys.set(e.pointerId,dir);pulse();
    };
-   el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(keys.delete(e.pointerId))pulse();};
+   el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(keys.delete(e.pointerId))keys.size?pulse():send('release');};
  }
- for(const name of ['start','stop','pause','reset','defaults','red','blue','auto','manual']){
+ for(const name of ['start','stop','stopAll','duo','pause','reset','resetAll','defaults','red','blue','auto','manual']){
    pick(name).onclick=()=>{
-     if(name!=='defaults')release();
+     release();if(name==='defaults'||name==='resetAll')pick('tune').click();
      if(name==='red'||name==='blue')send('select',Number(name==='blue'));
      else if(name==='auto'||name==='manual')send('mode',name.toUpperCase());
      else send(name);
    };
  }
  pick('tune').onclick=()=>{
-   const el=pick('config');el.hidden=!el.hidden;pick('tune').setAttribute('aria-expanded',String(!el.hidden));
+   release();const el=pick('config');el.hidden=!el.hidden;pick('tune').setAttribute('aria-expanded',String(!el.hidden));
  };
  for(const [k] of properties){
    const el=pick(k);
@@ -89,7 +91,7 @@ window.TAVRobotPanel=function(host,send){
    el.onchange=()=>{activeSlider=null;send('config',{[k]:+el.value});};
    el.onpointercancel=el.onblur=()=>{activeSlider=null;};
  }
- function show(r){
+ function show(r,other){
    if(!r)return;
    manual=r.mode==='MANUAL';
    if(!manual)keys.clear();
@@ -98,7 +100,9 @@ window.TAVRobotPanel=function(host,send){
    for(const [k] of properties)if(activeSlider!==k){
      pick(k).value=r.settings[k];pick(k+'Out').value=r.settings[k];
    }
-   pick('status').textContent=(r.id?'BLUE':'RED')+' · '+r.state;
+   pick('status').textContent=(r.id?'BIRU':'MERAH')+' · '+r.state;
+   pick('other').textContent=other?(other.id?'Biru':'Merah')+'  /  '+other.state+'  ·  '+other.time.toFixed(1)+' s':'';
+   pick('other').style.color=other?.id?'#98c6ff':'#ffa8ad';
    pick('time').textContent=r.time.toFixed(1)+' s';
    pick('progress').textContent='Terlacak '+Math.round(r.progress)+'%';
    pick('laps').textContent='Lap '+r.laps;
@@ -108,7 +112,7 @@ window.TAVRobotPanel=function(host,send){
      const v=Math.round(r[key]*100/1.2),el=pick(key);
      el.textContent=label+' '+v+'%';el.style.setProperty('--power',Math.abs(v)+'%');
    }
-   pick('dir').hidden=!manual;
+   pick('dir').hidden=!manual;pick('stop').hidden=!manual;
    pick('start').hidden=pick('pause').hidden=manual;
    pick('start').disabled=running||resetting;pick('pause').disabled=!running;
    pick('start').textContent=r.state==='PAUSED'?'▶ Lanjut':r.laps?'▶ Ulang':'▶ Mulai';
@@ -120,3 +124,6 @@ window.TAVRobotPanel=function(host,send){
  return {show,notice,tick,key,release,close(){release();pick('config').hidden=true;pick('tune').setAttribute('aria-expanded','false');}};
 };
 
+
+RobotPanel.release='25p1';
+export default RobotPanel;

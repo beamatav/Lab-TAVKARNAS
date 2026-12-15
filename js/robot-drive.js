@@ -1,7 +1,7 @@
 // Coordinates are the original 512-square mat region of lab.png.
 // A raster per lane masks the crossbars/labels and the unused branches.
 // The controller reads the raster. It receives no path index or target point.
-(function(global){
+const driver=(()=>{
  'use strict';
  const dt=1/120, axle=.116, track=.312, tire=.040, reach=.271;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -10,15 +10,30 @@
  const scaleX=510/3.85,scaleZ=510/5.7;
  const finite=Number.isFinite;
  function point(u,v){return {x:bounds.x0+(u-1)/scaleX,z:bounds.z0+(v-1)/scaleZ};}
- function paint(points){
+ function paint(points,pixels){
    const field=new Uint8Array(512*512);
    for(let i=1;i<points.length;i++){
      const a=points[i-1],b=points[i];
      const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),z0=Math.min(a.z,b.z),z1=Math.max(a.z,b.z);
-     for(let j=0;j<512;j++){
+     // The lane masks select which branches to follow at crossings. Reject ink
+     // gaps in the atlas, except for the white junction rings and finish paint.
+     const u0=Math.round(1+(x0-bounds.x0)*scaleX),u1=Math.round(1+(x1-bounds.x0)*scaleX);
+     const v0=Math.round(1+(z0-bounds.z0)*scaleZ),v1=Math.round(1+(z1-bounds.z0)*scaleZ);
+     const horizontal=v0===v1,valid=new Uint8Array(512);
+     for(let m=horizontal?u0:v0;m<=(horizontal?u1:v1);m++){
+       const u=horizontal?m:u0,v=horizontal?v0:m;
+       if((Math.abs(v-259)<8&&(Math.abs(u-160)<13||Math.abs(u-405)<13))||
+          (Math.abs(v-94)<5&&Math.abs(u-250)<5)||(Math.abs(v-68)<5&&Math.abs(u-400)<5))valid[m]=1;
+       else for(let j=v-1;j<=v+1;j++)for(let k=u-1;k<=u+1;k++){
+         const idx=(j*512+k)*4;
+         if(Math.max(pixels[idx],pixels[idx+1],pixels[idx+2])<115)valid[m]=1;
+       }
+     }
+     for(let j=v0-5;j<=v1+5;j++){
        const z=bounds.z0+(j-1)/scaleZ,dz=z-clamp(z,z0,z1);
        if(Math.abs(dz)>.05)continue;
-       for(let k=0;k<512;k++){
+       for(let k=u0-6;k<=u1+6;k++){
+         if(!valid[horizontal?clamp(k,u0,u1):clamp(j,v0,v1)])continue;
          const x=bounds.x0+(k-1)/scaleX;
          const dist=Math.hypot(x-clamp(x,x0,x1),dz);
          const n=j*512+k;
@@ -48,7 +63,8 @@
    return false;
  }
  function overlap(a,b){return !separated(a,b)&&!separated(b,a);}
- function drive(robots){
+ function drive(robots,pixels){
+   if(pixels?.length!==512*512*4)throw Error("Tekstur lintasan tidak tersedia");
    const candidate=new Float64Array(hull.length);
    function collision(r,x,z,h){
      const near=(x-r.x)**2+(z-r.z)**2<.49**2;
@@ -57,7 +73,7 @@
      project(candidate,x,z,h);
      return near&&overlap(candidate,r.body)||spawn&&overlap(candidate,r.spawn);
    }
-   const fields=robots.map(r=>paint(r.path));
+   const fields=robots.map(r=>paint(r.path,pixels));
    const gates=robots.map(r=>r.path[r.path.length-1]);
    let accumulator=0;
    function tune(r,values){
@@ -99,8 +115,8 @@
      Object.assign(r,r.original);
      r.phaseL=r.phaseR=r.time=r.distance=r.onLine=r.laps=r.progress=r.seg=0;
      project(r.body,r.x,r.z,r.heading);
-     r.lastSide=1;r.changed=true;r.delay=.16;
-     halt(r,first?'IDLE':'RESETTING');sense(r);
+     r.lastSide=1;r.changed=true;
+     halt(r,first?'IDLE':'READY');sense(r);
    }
    for(let i=0;i<robots.length;i++){
      const r=robots[i];
@@ -123,27 +139,37 @@
        case 'stop':halt(r,'IDLE','Berhenti');return true;
        case 'pause':if(!r.running)return false;halt(r,'PAUSED');return true;
        case 'start':
-         if(r.mode!=='AUTO'||r.running||r.state==='RESETTING')return false;
+         if(r.mode!=='AUTO'||r.running)return false;
          if(r.laps)place(r,true);
          halt(r,'RUNNING');return true;
        case 'release':
          if(r.mode!=='MANUAL')return false;
          if(r.running)halt(r,'READY');return true;
        case 'drive':
-         if(r.mode!=='MANUAL'||r.state==='RESETTING'||!v||
+         if(r.mode!=='MANUAL'||!v||
             ![-1,0,1].includes(v.forward)||![-1,0,1].includes(v.turn)||Object.keys(v).length!==2)return false;
          if(!v.forward&&!v.turn)return set(r,'release');
-         r.forward=v.forward;r.turn=v.turn;r.lease=.36;
+         r.forward=v.forward;r.turn=v.turn;r.lease=.45;
          r.running=true;r.state='RUNNING';r.note='';return true;
        default:return false;
      }
    }
    function command(id,key,v){
      if(id!==0&&id!==1)return false;
+     if(key==='duo'||key==='resetAll'||key==='stopAll'){
+       for(const r of robots){
+         if(key==='stopAll'){set(r,'stop');continue;}
+         set(r,'mode','AUTO');
+         if(key==='resetAll')tune(r,defaults);
+         place(r,false);
+         if(key==='duo')set(r,'start');
+       }
+       return true;
+     }
      return set(robots[id],key,v);
    }
    function single(r,other){
-     if(r.state==='RESETTING'){r.delay-=dt;if(r.delay<=0)halt(r,'READY');return;}
+
      if(!r.running)return;
      const top=.31+r.settings.speed*.0064;
      let velocity=0,omega=0;
@@ -204,6 +230,8 @@
    }
    return {advance,command,snapshot,robots,release(){for(const r of robots)set(r,'release');}};
  }
- global.TAVRobotDrive={drive,point};
-})(globalThis);
+ return {drive,point,release:'25p1'};
+})();
 
+// V25 module
+export default driver;

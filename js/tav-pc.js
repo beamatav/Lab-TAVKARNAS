@@ -9,6 +9,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
  const sit=dock.firstChild,label=screen.querySelector('strong'),wait=screen.querySelector('aside'),retry=wait.lastChild;
  const stations=desks.map((d,i)=>({x:d.x-d.s*.72,z:d.monitorZ,name:'PC '+String(i+1).padStart(2,'0')}));
  stations.push({x:teacher[0],z:teacher[1],name:'PC Guru',teacher:true});
+ let robot=null,channel=null,sequence=0;
  let nearest=null,current=null,visit=0,lastSync=0;
  function nearby(x,z,available){
    if(current)return;
@@ -49,16 +50,16 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
      if(seat.frame!==frame)return;
      try{
        const desktop=frame.contentWindow.TAVDesktop;
-       if(desktop?.release!==24)return fail();
+       if(desktop?.release!==24||desktop.robotBuild!=="25p1")return fail();
        desktop.boot();clearTimeout(timer);seat.ready=true;seat.failed=false;show(seat);
      }catch(e){console.warn('TAV OS',e);fail();}
    });
-   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=24r1';
+   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=25p1';
    screen.append(frame);
  }
  function enter(){
    if(!nearest||current)return;
-   lock();TAVAudio.unlock();visit++;
+   lock();try{TAVAudio.unlock();}catch{}visit++;
    current=nearest;dock.hidden=true;screen.hidden=false;
    label.textContent=current.name+'   /   TAV OS';
    if(!current.frame)mount(current);
@@ -66,7 +67,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
  }
  function leave(){
    if(!current)return;
-   tell(current,'tav:sleep',{});
+   disconnect();tell(current,'tav:sleep',{});
    current.frame.hidden=true;
    current=null;visit++;screen.hidden=true;lock();window.focus();
  }
@@ -77,6 +78,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
    const seat=current,m=e.data,token=visit;
    if(!seat?.ready||e.origin!==location.origin||e.source!==seat.frame.contentWindow||m?.visit!==token)return;
    const here=()=>current===seat&&visit===token;
+   if(m.type==='TAV_ROBOT_CMD'){receiveRobot(seat,m);return;}
    if(m.type==='TAV_TV_OUTPUT'){
      let ok=false;
      if(seat.teacher&&m.version===1){
@@ -99,11 +101,50 @@ window.TAVComputers=function(desks,teacher,lock,display,printers){
      menu.selectedIndex=m.printer==='kingroon'?14:15;menu.onchange();
    }
  });
+ let lastPost=0;
+ function disconnect(){
+   if(channel)robot?.release();
+   channel=null;sequence=0;
+ }
+ function live(seat,key){
+   if(!seat?.ready||seat!==current||seat.frame.hidden||document.hidden)return false;
+   try{return seat.frame.contentWindow.TAVDesktop.robotChannel()===key;}catch{return false;}
+ }
+ function attachRobots(api){
+   disconnect();robot=api;
+   return t=>{
+     if(!channel||!live(current,channel)){disconnect();return;}
+     if(t-lastPost>=125&&current.frame.contentWindow.TAVDesktop.robotStreaming()){
+       lastPost=t;
+       tell(current,'TAV_ROBOT_DATA',{version:25,channel,...api.data()});
+     }
+   };
+ }
+ function receiveRobot(seat,m){
+   if(m.version!==25||typeof m.channel!=='string'||!m.channel||m.channel.length>90||
+      !Number.isSafeInteger(m.id)||m.id<1||!live(seat,m.channel))return;
+   const reply=(ok,reason='')=>tell(seat,'TAV_ROBOT_ACK',{
+      version:25,channel:m.channel,id:m.id,ok,reason,...(ok?robot.data():{})
+   });
+   if(!robot)return reply(false,'Lab 3D belum tersedia. Coba lagi dari lab.');
+   if(m.action==='hello'){
+     if(m.id!==1||channel===m.channel)return reply(false,'Sesi lama ditolak');
+     disconnect();channel=m.channel;sequence=1;
+     reply(true);return;
+   }
+   if(m.channel!==channel||m.id<=sequence)return reply(false,'Perintah kedaluwarsa');
+   sequence=m.id;
+   if(m.action==='state'&&m.value===undefined&&(m.robot===0||m.robot===1))return reply(true);
+   const ok=robot.send(m.action,m.value,m.robot);
+   reply(ok,ok?'':'Periksa robot, status atau nilai kontrol');
+ }
+
  function tick(t){
+   if(channel&&(!live(current,channel)||document.hidden))disconnect();
    if(current?.ready&&t-lastSync>=300){
      lastSync=t;tell(current,'tav:queue',{jobs:printers.list()});
    }
  }
- return {nearby,leave,tick,get active(){return !!current;}};
+ return {nearby,leave,tick,attachRobots,get active(){return !!current;}};
 };
 window.TAVComputers.v24=true;
