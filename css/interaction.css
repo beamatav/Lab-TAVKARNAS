@@ -1,0 +1,24 @@
+/* Only commit the compact HUD when the optional interaction module is ready. */
+body.direct #actions :is(#doorToggle,#pcDock,#elEnter[data-ready],#remotePickup,#utilityPanel,#serviceOpen,#quickLook,#rbEntry),
+body.direct #prDock [data-pr],body.direct #info,
+body.direct[data-pov] :is(#pad,#prDock,#prCarry),body.direct[data-pov] #spot,
+body.direct:has(:is(#envPanel,#elDialog)[open],#pcScreen:not([hidden]),#remotePanel:not([hidden])) :is(#realExit,#realHint),
+body.direct:is(.in-service,.is-printing,.rb-open) :is(#realHint,#realExit),
+body.direct:has(#experience:not([hidden])) :is(#realHint,#realExit),
+body.direct #prDock:has(#prBrief[hidden]){display:none!important}
+body.direct #actions #envLoad:not([hidden]){display:block!important}
+body.direct #view:focus{outline:none}
+body.direct #realExit,body.direct #realHint{
+ position:fixed;z-index:13;font:600 13px/1.35 system-ui,sans-serif;
+ color:#f7fafa;border:1px solid #bcead74a;border-radius:10px;
+ box-shadow:0 4px 12px #06111626;background:#0c2226ed;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#realHint{top:var(--ht);left:50%;transform:translateX(-50%);max-width:calc(100vw - 364px);pointer-events:none;padding:8px 13px;text-align:center}
+#realExit{right:var(--hr);bottom:var(--hb);min-height:44px;padding:9px 20px;cursor:pointer}
+#realExit:focus-visible{outline:2px solid #eabe77}
+body.direct[data-pov] #actions{position:fixed;left:var(--hl);bottom:var(--hb);display:block;max-width:55vw}
+body.direct #actions #robotAlert[hidden],body.direct #actions #envLoad[hidden],body.direct #actions #interactionRetry[hidden]{display:none!important}
+#envLoad,#interactionRetry{max-width:min(355px,60vw);white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){body.direct #realHint{font-size:12px;padding:6px 9px;max-width:calc(100vw - 340px)}}
+@media(max-width:580px){#realHint{display:none}}
+
