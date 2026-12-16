@@ -1,0 +1,1642 @@
+{
+  "buildId": "V28-28p1",
+  "release": "V28 PLAYABLE PREVIEW / RC",
+  "base": {
+    "repository": "beamatav/Lab-TAVKARNAS",
+    "branch": "main",
+    "version": "V27",
+    "sha": "cdf730eb5ab91964695c3f36c825f6769773c004",
+    "tree": "ed0b06a09533027cd7d1d6bdc2014cb343ada153",
+    "count": 166
+  },
+  "baseSha": "cdf730eb5ab91964695c3f36c825f6769773c004",
+  "archive": "LAB-TAV-V28-IMMERSIVE-INTERACTION-PATCH.zip",
+  "individualFolder": "files/",
+  "runtimeOnlyArchive": "LAB-TAV-V28-FILES.zip",
+  "evidenceArchive": "LAB-TAV-V28-BEFORE-AFTER-HD.zip",
+  "summary": {
+    "ADD": 6,
+    "REPLACE": 12,
+    "DELETE": 0,
+    "totalRuntimePatchFiles": 18,
+    "keptFromV27": 154,
+    "resultingProjectFileCount": 172,
+    "reusedGlbCount": 70,
+    "newGlbCount": 0,
+    "documentationFiles": 5,
+    "archiveEntries": 24
+  },
+  "algorithm": "SHA-256",
+  "cacheQuery": "v=28p1",
+  "runtime": [
+    {
+      "sequence": 1,
+      "action": "ADD",
+      "path": "css/interaction.css",
+      "bytes": 1883,
+      "sha256": "312c04220277510b810e1c814c9e02d1d79879bb5d73705014a747143c55e99f",
+      "baseSha256": null
+    },
+    {
+      "sequence": 2,
+      "action": "ADD",
+      "path": "js/interaction-core.js",
+      "bytes": 4190,
+      "sha256": "b759bf5292043c1f351dd46419f102e4429e163488e65c2f46e11c3e48a89a1a",
+      "baseSha256": null
+    },
+    {
+      "sequence": 3,
+      "action": "ADD",
+      "path": "js/station-screens.js",
+      "bytes": 6081,
+      "sha256": "3e3c38fb7c4c8e3929c16cabc29144714fdec6100e24460f38136ba82c76178c",
+      "baseSha256": null
+    },
+    {
+      "sequence": 4,
+      "action": "ADD",
+      "path": "js/desk-drawers.js",
+      "bytes": 5286,
+      "sha256": "74387d57e3d1f863f7f89dbba25584c763bc9b76558e760c5965f68cb23a46e5",
+      "baseSha256": null
+    },
+    {
+      "sequence": 5,
+      "action": "ADD",
+      "path": "js/cold-storage.js",
+      "bytes": 9057,
+      "sha256": "51a8fc0ebc3efece63c3276d52db64f14cbe21d8b803fd2f341540d5cbc1334c",
+      "baseSha256": null
+    },
+    {
+      "sequence": 6,
+      "action": "ADD",
+      "path": "js/interaction-world.js",
+      "bytes": 13090,
+      "sha256": "7548c8193cfc28b9ff3dd542f675b50a4eef4ed70ed811388120632a83c1b266",
+      "baseSha256": null
+    },
+    {
+      "sequence": 7,
+      "action": "REPLACE",
+      "path": "js/models.js",
+      "bytes": 11811,
+      "sha256": "12863cd34d56601ce2e490d9be61a6fb57ed34b096ada0c2be595d1b018f1b9f",
+      "baseSha256": "fa0494367589308d5b1e24e79aa9cd6326bf7e6c257e4e675ba7540c2f8a25b6"
+    },
+    {
+      "sequence": 8,
+      "action": "REPLACE",
+      "path": "js/environment-render.js",
+      "bytes": 16956,
+      "sha256": "48a004c2998de6097ac8c04e7cbdeb2992b3fbae99bbc387148ee3326592fa79",
+      "baseSha256": "ed6b2b86ca28ad8c09d6069b966df10cf90ab5299752e9fafe45c92bc05a0662"
+    },
+    {
+      "sequence": 9,
+      "action": "REPLACE",
+      "path": "js/environment-state.js",
+      "bytes": 8903,
+      "sha256": "9d5ead747255cf4394f646dbaa0f959f7a0a0b3acd565336786dfbfb9c103708",
+      "baseSha256": "9080d3ed5cd468af32a30a5e4d02883bd57910533fc5de5442094bbb4959ef96"
+    },
+    {
+      "sequence": 10,
+      "action": "REPLACE",
+      "path": "js/environment-view.js",
+      "bytes": 10698,
+      "sha256": "ed045af6c72ea76a8700935288436f2249050c215845d52d9b09f36f8e58fdbd",
+      "baseSha256": "1716e174ae2591066ea829eb130034f416fb7c5c9e605c7aeb0ee9657a4d8e9e"
+    },
+    {
+      "sequence": 11,
+      "action": "REPLACE",
+      "path": "js/environment-utilities.js",
+      "bytes": 17384,
+      "sha256": "8d8cd34b4ed7762f034efad6326baabd8f98e7811236001c7703d81c2589a0dc",
+      "baseSha256": "2d97ef68902f3943e93a22c185a1a4f1c8acd3210c46becc920e8ab34a5de0dc"
+    },
+    {
+      "sequence": 12,
+      "action": "REPLACE",
+      "path": "js/environment-world.js",
+      "bytes": 13915,
+      "sha256": "4ee2de298948dfd09457817ec67599e4b988ba9a9a1a375df51abb7f82969d2c",
+      "baseSha256": "3c6311e3f844acf8a5b5e1a9ed66ad452124ce72353d0ff83ccf822bc2d0941d"
+    },
+    {
+      "sequence": 13,
+      "action": "REPLACE",
+      "path": "js/service-camera.js",
+      "bytes": 8231,
+      "sha256": "9d021366e5acc140d69f0e5584bb911ef70554599252b87b98618496254c77d1",
+      "baseSha256": "d1db17dd289442fc5d70aba4625ff47c4f97a121d3a2a26ce26457e7fbcd5ffa"
+    },
+    {
+      "sequence": 14,
+      "action": "REPLACE",
+      "path": "js/electronics.js",
+      "bytes": 32404,
+      "sha256": "f62baf0ab52398cf8571730260cb54dd57105c2f4a40a41b51ce8d33e0a6014d",
+      "baseSha256": "e2aa2c505810a175fcb1491bf1b96f15b35f5222e3dad7e281324864233f503c"
+    },
+    {
+      "sequence": 15,
+      "action": "REPLACE",
+      "path": "os/TAV-OS-Desktop-Engine-V1.html",
+      "bytes": 1127303,
+      "sha256": "40d7d2bab1efccb185984bc14cd5bf968f6f066ef3db1206c8064576b8b4d0a9",
+      "baseSha256": "c8d177b406a83822dd6391ca6923533087280c141e28d450701776c95c2d0976"
+    },
+    {
+      "sequence": 16,
+      "action": "REPLACE",
+      "path": "js/tav-pc.js",
+      "bytes": 9346,
+      "sha256": "8c4701918808a6a1d5c9e92b5423a95d44778350bdfbc070ca69ac0be5b60ed8",
+      "baseSha256": "6aac7f911ca894e457d54d32e51492271a00dee2459df9437cdd2062886ae849"
+    },
+    {
+      "sequence": 17,
+      "action": "REPLACE",
+      "path": "js/lab.js",
+      "bytes": 106977,
+      "sha256": "d6fb24281106a85f94c7f4a4396c987859ef26400cab4b5f23acf9f0c85a4d09",
+      "baseSha256": "74adfa489763eb9767120794b08ed184c4ec471345224e4eb6190aaff1bbbe65"
+    },
+    {
+      "sequence": 18,
+      "action": "REPLACE",
+      "path": "index.html",
+      "bytes": 8076,
+      "sha256": "9014111f83196729d8d140aa11dec100ae8c9f4e56caa92648698fe1af98ecaa",
+      "baseSha256": "77bffe6f03222d78492258d61d1d4bc3ea2b1cacb29e401277b71c9c24531bd5"
+    }
+  ],
+  "delete": [],
+  "criticalInheritedPaths": [
+    "js/environment-parts.js",
+    "os/TAV-Environment-Center-V1.html",
+    "assets/models/Digital_Thermometer_V1.glb",
+    "assets/models/Emergency_Light_V1.glb",
+    "assets/models/Exhaust_Fan_V1.glb",
+    "assets/models/LED_Ceiling_Light_V1.glb",
+    "assets/models/Outdoor_Environment_V1.glb",
+    "assets/models/School_Corridor_V1.glb",
+    "assets/models/Wall_Light_Switch_V1.glb",
+    "assets/models/Window_Blinds_V1.glb",
+    "assets/models/kimplast.glb",
+    "assets/models/kenmaster.glb",
+    "assets/models/monitor.glb",
+    "assets/models/dell.glb",
+    "js/experience.js",
+    ".nojekyll"
+  ],
+  "unchangedFromV27": [
+    {
+      "action": "KEEP",
+      "path": ".nojekyll",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V22.md",
+      "bytes": 4389,
+      "sha256": "cec494df9e2c820235ff72a281ed5e2437d6ee620c7be2bb61f57f01a186bb5a"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V23.1.md",
+      "bytes": 3025,
+      "sha256": "75e29cfe04580925590c2471200c7a0ff2160f619437ac59420ca70a74469af2"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V24.md",
+      "bytes": 3080,
+      "sha256": "4278148c7462532bfa72c6f020c36792f7ce5803090efa7f0840b82294dd0b9f"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V25-PLAYABLE.md",
+      "bytes": 3363,
+      "sha256": "5b1d71a28abcc0e6c3d8f70cb573bb9dfb6379a7e57f1257bb90d6ea34c9a65e"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V25.md",
+      "bytes": 4377,
+      "sha256": "93483447136951a965d2fc1e78cc36902e4245e126c0ab72a1c6c114f24a60da"
+    },
+    {
+      "action": "KEEP",
+      "path": "CHANGELOG-V26.md",
+      "bytes": 4521,
+      "sha256": "38dd9ed65f2359aca4f3f99e8849dbcf9246be37a934f1c675d88276d7e33bf5"
+    },
+    {
+      "action": "KEEP",
+      "path": "MANIFEST-V25-PLAYABLE.tsv",
+      "bytes": 2710,
+      "sha256": "f89885e37c81a75b635e9083e60be21da2e4260e70c908b54b7ef064ae94e413"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V22.md",
+      "bytes": 11423,
+      "sha256": "8c117852c0e21f610f1e5ae94d7770d21518d8a9793520c00fafaf24d6aae84c"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V23.1.md",
+      "bytes": 5411,
+      "sha256": "8c44151516d07eec9b0c65eef186c47f97f7a69bfd557fc4a538df33f830e897"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V24.md",
+      "bytes": 7735,
+      "sha256": "34926bc453e35fe78ab931565d9c613832041cc6fbb882b792f1ea6bd466820e"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V25-PLAYABLE.md",
+      "bytes": 11940,
+      "sha256": "3415539287f6e16cdd72da1bb138b5ca9976fbc5317345837138f789912feeb1"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V25.md",
+      "bytes": 8527,
+      "sha256": "a7af50f7fc72892d5f171055f7c5309b99db284464b5ac9ce4943b54d1f39098"
+    },
+    {
+      "action": "KEEP",
+      "path": "QA-V26.md",
+      "bytes": 7860,
+      "sha256": "6876da5c5c7c066dee60667e26bd54087bf372a7ab65b698f27b046251c9e13b"
+    },
+    {
+      "action": "KEEP",
+      "path": "README-V26.md",
+      "bytes": 2606,
+      "sha256": "94e85d9d213abcc6c929f1c5e8f542d12ab24524a0e4bf5968f136209671e0e4"
+    },
+    {
+      "action": "KEEP",
+      "path": "README.md",
+      "bytes": 2212,
+      "sha256": "73adf05fa14be7f420834890df1968d6c98f1913d100e7cb4d11ba187fc739cd"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V22.md",
+      "bytes": 6960,
+      "sha256": "5e24cba8816c6064f85f751fc746ee43389688b7b59a69174f8ee071fe867646"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V23.1.md",
+      "bytes": 5291,
+      "sha256": "5d51a7bb6556e6acbea2ebe73bc5e082176f7678c488b7c10dc49ad8ed2d0773"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V24.md",
+      "bytes": 6430,
+      "sha256": "d8ae46a56ce397c866f551a08fb16ed847dad40e34caa5f2aabac50bd4253176"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V25-PLAYABLE.md",
+      "bytes": 6198,
+      "sha256": "497a5c5532baae815cf6768230a1e35066d323463f82c659b472c89902e3a084"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V25.md",
+      "bytes": 4977,
+      "sha256": "5bfc0b62c93bde098319668c8d35b40ae817d851e564554cbc7f090a1cb54ec0"
+    },
+    {
+      "action": "KEEP",
+      "path": "UPDATE-GUIDE-V26.md",
+      "bytes": 3150,
+      "sha256": "e4a865f4e31ec0cc7ab00d2d982329cba2c1f10efc9ef381e7531534a0820edc"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/Arduino_Trainer_V1_SnapPoints.json",
+      "bytes": 6501,
+      "sha256": "a715d1c02d9de5421fb30ccf87d23f859bd2d8d0de5a5405d7a5a5fff25d6b6f"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/Breadboard_V1_SnapPoints.json",
+      "bytes": 57800,
+      "sha256": "a5f4f20c1aca053ff685244acc245044440c6002947c5f6d3bddd2b9e750f87e"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/Component_Cabinet_V1_Drawers.json",
+      "bytes": 7773,
+      "sha256": "42bfe6c23a873bb291f9c353d4f7890c4d9019362283f5a99e07256d0e421ef8"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/ESP32_Trainer_V1_SnapPoints.json",
+      "bytes": 6434,
+      "sha256": "9877c5b7a160683d961e9529db7601a674dafc1f0f51e3075e1899b3acfcc2a9"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/Electronic_Components_V1_SnapPoints.json",
+      "bytes": 22091,
+      "sha256": "3204c34903b5583c040f9eeb2508d7017b001b0e9685752e9bc899c326dca865"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/data/electronics/Electronics_Workbench_V1_Placement.json",
+      "bytes": 4296,
+      "sha256": "f4e371ed072ab439e06d7f23b4869eccf886dff9029f4b03c56785969f20b4ee"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Digital_Thermometer_V1.glb",
+      "bytes": 70676,
+      "sha256": "c15f696fb84133429241bfcad2809e1d8a8d8f023b1163f7476771ed0a1bda41"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Emergency_Light_V1.glb",
+      "bytes": 145360,
+      "sha256": "b498a3d5439de488ed7c7a965838849fa1f647486f2f9f27e7980ca6828de384"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Exhaust_Fan_V1.glb",
+      "bytes": 273280,
+      "sha256": "252f9b07d93cd232e688ef41d3b1221f2b9f86fadde9aff5997e483eb1edf39a"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/LED_Ceiling_Light_V1.glb",
+      "bytes": 47976,
+      "sha256": "38c72211f6b161dc8d79bec4ce3dfeaa3104a055a8533f8d838fd9d83adcd473"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Outdoor_Environment_V1.glb",
+      "bytes": 2102596,
+      "sha256": "919b97963dc3cf97f7a5a7d83a7d7961e3a8ce917130b88c08ad2c350eec2246"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/School_Corridor_V1.glb",
+      "bytes": 1255928,
+      "sha256": "a0360132a9319c9265251a25c2cfd84a6792720de1dd59b3c002ff0063489535"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Wall_Light_Switch_V1.glb",
+      "bytes": 27180,
+      "sha256": "710b5e7c3e43f0aec1c476d4c9af04bef77f20dac39bde507c880f054f49ca2d"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/Window_Blinds_V1.glb",
+      "bytes": 39620,
+      "sha256": "e1f1b6d7bb0a42c35f9b27bb72b88e4ad5878fb1b5e7d0e9c357d69633cccebd"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/creality.glb",
+      "bytes": 1530556,
+      "sha256": "ba78c0f9bda31f5499cb2f9fee53801209018bfcf33177f5c198a529fd953bfe"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/dell.glb",
+      "bytes": 303652,
+      "sha256": "f54999866e481cac5e2ebd3d5c6c7765096ceb3a7a33af0ee46d56c0c715091a"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/door.glb",
+      "bytes": 471904,
+      "sha256": "d6dbb9bbf786f72daa08f0be30c4a14473184555c54e771404cb7f0b5c08919f"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Arduino_Trainer_V1.glb",
+      "bytes": 305656,
+      "sha256": "30296162f19a545ad6a6ef7fcc88fc3987abb6332d4100b116f2aedae3de9462"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Breadboard_V1.glb",
+      "bytes": 1524948,
+      "sha256": "c1c4f01ec2af9db476ac4ce1877602ac319894e5ad2f74bec6b57c9a50938264"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Component_Cabinet_V1.glb",
+      "bytes": 226500,
+      "sha256": "0ab776f8c68ab88abc6a970ba9f2ebc0c78337ee0ccf326a67faef4575f700a8"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/DC_Power_Supply_V1.glb",
+      "bytes": 565592,
+      "sha256": "06b307faa436269ccd2c6ca230640b0748cf5db56f2e25f08bbf7346bb3052ae"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Digital_Multimeter_V1.glb",
+      "bytes": 223044,
+      "sha256": "eb011d469c38424c71dc1d23dd55f859d1192dbe037f911fa85083c460d5226a"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/ESP32_Trainer_V1.glb",
+      "bytes": 233896,
+      "sha256": "02c2227d4347d835c47e1e2ca253313de355bc3ff165476bc980b299821e5046"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Electronics_Workbench_V1.glb",
+      "bytes": 872848,
+      "sha256": "0b8649883b3a3a272ef204de8650fe2ff5639b5d753f3c71104cbbea7851f9cb"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Function_Generator_V1.glb",
+      "bytes": 598772,
+      "sha256": "12e24ec82f9ced2eb5c970042ea30a73d2c6d6e727804087e23a70ffd5241167"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Buzzer.glb",
+      "bytes": 10568,
+      "sha256": "747253679bfca5167c96887d90a51c746ba2d46897ac17f5d836761d796aac65"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Capacitor_Ceramic.glb",
+      "bytes": 8940,
+      "sha256": "f531f19990a4dca86c5e3615a0cc8c142fd49bbaff7526e8c1433179939fee12"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Capacitor_Electrolytic.glb",
+      "bytes": 10448,
+      "sha256": "abfe5556aedee3b3a20630e208b9d3955d95a947ed757076bc1fe27ae84cc159"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Diode_Axial.glb",
+      "bytes": 9188,
+      "sha256": "c091cd76772d732d362e2c31b05b9286db029dee4aed93022bd16a9243caabf1"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/HC_SR04.glb",
+      "bytes": 61476,
+      "sha256": "6924ad012045d0e2de11b105cce075ce54616e5c07f02567015659236fd26cc4"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/IC_DIP8.glb",
+      "bytes": 20556,
+      "sha256": "7913fb77443a896683da7cd8f65ec35ee93ff971ecbaaba06a80c0a0c577a512"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/IR_Sensor.glb",
+      "bytes": 28004,
+      "sha256": "b1d907de8cf120824369f3ee3703bf3479368383863786d6aec8b0ea2b1da8ce"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Jumper_Black.glb",
+      "bytes": 19788,
+      "sha256": "a502656a4868f312f1797c9abfbc68b3064a3ed38df382ec5e997e0b9969d2bb"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Jumper_Red.glb",
+      "bytes": 19900,
+      "sha256": "dc8b1c9fca5d1533a6c61d97fd562f0488eae1d005fdde6b82be4aab100f6d20"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/LED_Blue.glb",
+      "bytes": 13028,
+      "sha256": "7fab7acd75bbf75a71f38c354fa6d9fc7e05c0cbde4e5e67b21713b69a5ec05b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/LED_Green.glb",
+      "bytes": 13036,
+      "sha256": "e7a9703f80925edc04b90c2187e95631b81578f94e704c1307c7b08ca2aab764"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/LED_Red.glb",
+      "bytes": 13024,
+      "sha256": "a0f62e678a8a8240db455ecac8221f9816eeb9e39eeb7279de3c732e30aed088"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/LED_Yellow.glb",
+      "bytes": 13044,
+      "sha256": "775a9eef6b0176ed2bfe438ef7e05ceac852ed4bca1c3e490595c79b42cda2a6"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/OLED_128x64.glb",
+      "bytes": 23924,
+      "sha256": "b702558b315345b20597872ed5c8a770884758e22d01568e6757c67e7dfbb9e0"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Potentiometer.glb",
+      "bytes": 8860,
+      "sha256": "7ffcfce814c2392c89f5fda5c211c05e41ea5cd48b7b9a99d3e1298942cbed3b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Push_Button.glb",
+      "bytes": 10844,
+      "sha256": "646ddbd1de9035219670ac0b206053a7649de7c757f64d68f3ecdfcf2e23c309"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Resistor_10K.glb",
+      "bytes": 17640,
+      "sha256": "62a6e00a7464750cbb5765e6dd544a4591ff47ccbd5748e08cff8661332b4cc2"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Resistor_220.glb",
+      "bytes": 17452,
+      "sha256": "aae5f3cfce56c7646ee53019960f8491df2e5e6599588fa1858fbbd5de9d0b62"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Individual/Transistor_TO92.glb",
+      "bytes": 13660,
+      "sha256": "904c98f001b313aa6ebe89534176617eaa6f19714437bc1d1910afd0dc7930d7"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/electronics/Oscilloscope_V1.glb",
+      "bytes": 581124,
+      "sha256": "233819e4602fda9924354d9e2b10cde0d541376e2c24dab60df29d7c83d52442"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Adidas_Handball_Spezial_Midnight_V23_V3_Master.glb",
+      "bytes": 4948656,
+      "sha256": "a1f67d7f6c1019a7affba4077128d51f8de52881dd15da7841fe393e12550952"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Dispenser_Miyako_WD289HC_V23.glb",
+      "bytes": 401028,
+      "sha256": "c24535900567dad255a6165c2d3c239344b4350eeb45c9477cfb782efbf32572"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Freezer_MODENA_Professional_V23.glb",
+      "bytes": 276572,
+      "sha256": "3c38bf28cc30770e3f034ffe8999976f18c1a0e980672dffe3909df145a23488"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Galon_Air_19L_Transparan_V23_Transmission.glb",
+      "bytes": 115372,
+      "sha256": "5af02240dd74257bda7ce6253f2dcc7363a68a084882124718a9fb929014eeda"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Kursi_Bulat_Charcoal_V23.glb",
+      "bytes": 411868,
+      "sha256": "4b1db4d5fe73c859337d2e187f3383cb4a333a0972b909e0fdb71f9e4636c707"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/environment/Rak_Sepatu_Industrial_XL_V23.glb",
+      "bytes": 375996,
+      "sha256": "549102c9da6fa6fe4d022598fb4b281c249090590b39a2a48688e1cf83d0a509"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/gree.glb",
+      "bytes": 125840,
+      "sha256": "ad40c9907b2f97be9fb0ed984b8af1d3fd3aad1c63ba5f2809bb890131f12f06"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/kenmaster.glb",
+      "bytes": 1942632,
+      "sha256": "378ec3d2ab2f5579975774f55930c157ab7b9b09b226924c8d830f5c90bc8099"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/keyboard.glb",
+      "bytes": 910996,
+      "sha256": "87a07e9b6b4fc1e80272287f41e52e13f78b9319ab16275de38fe642d0ea30bb"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/kimplast.glb",
+      "bytes": 392852,
+      "sha256": "a79edfab935b0419feb6453f4c63eeb51bbfe369601a7a48aeef7b8753906441"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/kingroon.glb",
+      "bytes": 2503560,
+      "sha256": "0698d729ee251b31292cfb95fc89a5a98864dd5587273500dbb002741ddaddc5"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/meja.glb",
+      "bytes": 2287952,
+      "sha256": "922db68a6b42e1319fc2993c93c4694b1c313d7725561ac7943a9463199798d2"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/monitor.glb",
+      "bytes": 2425596,
+      "sha256": "88bc0a43d9e0971855eeeeb55e06d151ac67aa423c09d59e315c98bafb7a435e"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/mouse.glb",
+      "bytes": 457240,
+      "sha256": "9e5451fbbde38a1a2cf2d38cbd54208699ae8c43c12b98fbcc6df91deeaa1797"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/mug.glb",
+      "bytes": 960948,
+      "sha256": "00df05abf02f862de163a9ef1bbefeac244c4b7ad0f89f0fa93462d69173a687"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/FONT-LICENSES.txt",
+      "bytes": 18087,
+      "sha256": "92961c46409da117a7c7b4840542af7f6cc0fc938af07ccc711fb93879a1dff3"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/Ganci_Nama_Custom_V1.glb",
+      "bytes": 230912,
+      "sha256": "e1e32a34f60077626efceefad23d980a89cf2d859b5811478d1c542594f5e409"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/Logo_KARNAS_Print_V1.glb",
+      "bytes": 1573524,
+      "sha256": "3eb71ef86b18278ec572ae6e88b46030004b109f55f13b7b0f5feaa40aa615d2"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/Logo_TAV_Print_V1.glb",
+      "bytes": 1284112,
+      "sha256": "1ef71f2bfa13c84c97c5ff1ba35adc203c3742ca1467662af23992d579e29ec5"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/Rak_Hasil_3D_TAV_V1.glb",
+      "bytes": 3567404,
+      "sha256": "d4e73e6e4e4da269a716f24899a5697e1094ae53475049130b697e71b0b1e07b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/printing/relief.json",
+      "bytes": 88826,
+      "sha256": "db0ff7935e273cafc28c7cfbd6e21fda8afdbbb0b30f234e9d28af3d762a0717"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/remote.glb",
+      "bytes": 280556,
+      "sha256": "996a5c593b77f3d71cab169cdaf577f59ad1b1ffa2e119378a1dc3014b9eb6d3"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Alas_Servis_ONGLAI_FIX_V1.glb",
+      "bytes": 1538108,
+      "sha256": "15382caeb6e99051ceebd9130406ed148b20ff5d3a676c83fab81a149f2fe8d1"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Gulungan_Timah_Solder_TAV_V2.glb",
+      "bytes": 1838672,
+      "sha256": "5abfaab73c015460a88397c27dc108396fc16e87ff3d8e0bed641bd2588994b1"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Meja_Servis_TAV_V1.glb",
+      "bytes": 1188576,
+      "sha256": "02c50b589fba87c1256418fe8b5cd8057cd0f6c9563ab848dcaac73e6296212c"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/PCB_Latihan_TAV_V1.glb",
+      "bytes": 4489528,
+      "sha256": "5a7ceb4cbcb73e5c753915b9c3250b2ccc422641e1108914284e3791de062884"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Pinset_ESD15_TAV_V1.glb",
+      "bytes": 1745864,
+      "sha256": "65e8c4f25d2ef9b3fa2d7741ac5f67cce379e4bd2306c73893e172b2449afb15"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/QUICK_857D_Blower_TAV_V2.glb",
+      "bytes": 2249848,
+      "sha256": "a684a077bf917668e48393599b94e9d4bf8cd91cb94641d9fbf5353d2dd303f5"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Solder_Station_936_TAV_V2.glb",
+      "bytes": 14432244,
+      "sha256": "81d06a7a8845e139ae8348ab3dd8da578a5d9f83c485e315c1ef1dbf4fca5836"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/service/Tempat_Sampah_Anorganik_KARNAS_V2.glb",
+      "bytes": 5541844,
+      "sha256": "8e426dcc85d4ad6489b55bd783d709a53c2cd99bbc77684af6bda2ef6b8e1711"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/shoe-rack.glb",
+      "bytes": 954644,
+      "sha256": "d0cfb33b4388aa9e0863ca6d34d06b8fb1f1325f30f4a625747ee81e8fc52f9e"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/ventilation.glb",
+      "bytes": 29936,
+      "sha256": "12a8b3102ff5b8a9cbf5626d4b26d145eede781519050264ab2e8a8e9e9ed710"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/models/window.glb",
+      "bytes": 44524,
+      "sha256": "ab2af89cb0631f1e2b515915464c2fcd9410e432daec29e9d8a1fb3ab3e7b39d"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/runtime/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/runtime/creality-animation.bin",
+      "bytes": 4765508,
+      "sha256": "4eb6cc66163d745fc187fe0cc7d4130b2506a36e306d56415bca435d07f54794"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/runtime/creality-animation.json",
+      "bytes": 928,
+      "sha256": "b5411bdb7ea5de69aaeb4ec4e0286633128de0a6de1156ced415f55305437999"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/runtime/kingroon-animation.bin",
+      "bytes": 7013104,
+      "sha256": "5a18a6a5fe4f42f216f253d85f3111e0d9043771a1899cb9f7f41f40d3a6bf01"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/runtime/kingroon-animation.json",
+      "bytes": 3479,
+      "sha256": "aca652a3df393caa6ee947e43f938ebba838697f983ac13068d01d93ceba625c"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/textures/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/textures/frost.png",
+      "bytes": 57478,
+      "sha256": "d82c8e8c874a1d206707cc1866a8947a61e05bef3c5000f7a31ddb70a0ef7eed"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/textures/kingroon.jpg",
+      "bytes": 513227,
+      "sha256": "879007b0ca5fee017b5da8cae13da7a6d0a8ed7b82cf034b6a4112b0984cf3b6"
+    },
+    {
+      "action": "KEEP",
+      "path": "assets/textures/lab.png",
+      "bytes": 4237910,
+      "sha256": "486541767d653ac0f6883a1efd88465364a268247e823da65957c6ade00377a3"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/electronics.css",
+      "bytes": 3209,
+      "sha256": "b25ebbf9b82da598b4d1d86cde35ececc742903b91ace85c671860a4da33a51b"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/environment.css",
+      "bytes": 1974,
+      "sha256": "20953b14ec404c22207b6f98486b6fb006f5ead1afd9da2ceaad221d4320cbb0"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/hud.css",
+      "bytes": 4157,
+      "sha256": "f27109aa9e9927b25e53f19816d86ad9ace73a00f1d2dd28c5059ac0c994c3db"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/print-simulator.css",
+      "bytes": 10755,
+      "sha256": "3d8c0aa913d2e7cead5e848849f298d3e36e9f6f1cb29c8de919059d5dcd8a29"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/robot-studio.css",
+      "bytes": 4954,
+      "sha256": "810ace57d1d2dd4f8cdec53777f564a116fded80572cd30ae66cd6ee9b887dde"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/robotics.css",
+      "bytes": 6838,
+      "sha256": "2eea956d17f36997814b54e3c771db7fe3444f865fb07b566e19bbb0cc544d91"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/service-station.css",
+      "bytes": 9797,
+      "sha256": "e3d12d8dfa22c17b0a07a113b6bdcabe6941ae7f41cbfbf104e4993049b596c0"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/style.css",
+      "bytes": 5732,
+      "sha256": "03eb8305149a30893b2561fd2fff69585562813b418637534379983279e630f4"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/tav-pc.css",
+      "bytes": 1260,
+      "sha256": "ee33da6766768a9389f0fa5a4a0cece6f8ff3eb12b17293b859d3e56efc4a0dc"
+    },
+    {
+      "action": "KEEP",
+      "path": "css/utilities.css",
+      "bytes": 1962,
+      "sha256": "84f893bf4b3a70d72cf4fbfe49722c09ec57a5276aebbb1ac1ca9eac6bf39236"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/environment-parts.js",
+      "bytes": 13033,
+      "sha256": "4ceaf22c6507b89fc860346b8e3fefcadf5fc62bc9256887db191cd2a00361eb"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/experience.js",
+      "bytes": 3492,
+      "sha256": "5f92659d8b0ca7bd80827f565ed7309fff2122c50bdb6cb9d1d71c07d0d8906b"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-catalog.js",
+      "bytes": 5499,
+      "sha256": "00a1424b9befe4ea31e114c366d93dd87037015a007715461c2df4958341701e"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-collection.js",
+      "bytes": 3407,
+      "sha256": "e2531aeed32c46f7d3f675d2d4f72fe3c6c464bc582bb1b64ef282a3b965d193"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-jobs.js",
+      "bytes": 3040,
+      "sha256": "d6dd5b483d40bb8cc87bd25277896d6991433523f9fe0ab49e36ab25b427582b"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-shelf.js",
+      "bytes": 3654,
+      "sha256": "fcdc454e0eaf665aebb383c0b5870098ca3b1f4b0f33782f84317d0015c5a69f"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-simulator.js",
+      "bytes": 22704,
+      "sha256": "20895edb641a61ebc1b3e6e7305913d60058f8464e2f5aca85ccd1b0ddc306cb"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/print-view.js",
+      "bytes": 6343,
+      "sha256": "0bc748735c0df1c5ad2aec35d484d2321dded4b991d0bb05818d7db4c98eed96"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/remote.js",
+      "bytes": 4958,
+      "sha256": "b3e28c7643421ba2a6c8ac65ee9052113b35af60e9db6c0706e8bbb62faed876"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/robot-drive.js",
+      "bytes": 10385,
+      "sha256": "93617a5bf727e705b3e8d9779eba3882f9cc28727fb29393f0658c4827b9f112"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/robot-lab.js",
+      "bytes": 8114,
+      "sha256": "b1369341f081403b948c19829cfe5bac2ad040258f94524e12f19e78801e4abd"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/robot-panel.js",
+      "bytes": 6599,
+      "sha256": "92c9facf6a8c25357df27081060716535cd0689910f551580f6d6ee6ab8d02e2"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/robot-studio.js",
+      "bytes": 5358,
+      "sha256": "fd34d6036f6fddda33e17f42e2db4c9d6eafc36cb79599f57d8c9f85e3781953"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-audio.js",
+      "bytes": 4745,
+      "sha256": "bf11383e5b458c2c2324bded9642062727a17f49d80ce2d83632db50cd3d8077"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-cables.js",
+      "bytes": 7103,
+      "sha256": "53286a7a66c596a8d852c1844b241c27876d8a4b007199f88a29faaeea48ce9b"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-interaction.js",
+      "bytes": 23377,
+      "sha256": "bc82c9e9875a1888b46febb01f1178f640abec38dc1eab58082d9e3460353fc9"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-minigame.js",
+      "bytes": 11591,
+      "sha256": "b30d568486fe594df24b74610b5fae6764800f691bc944260063ade087c6e6c3"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-motion.js",
+      "bytes": 9087,
+      "sha256": "c76c4b410f2cb83b6792c49a9cb55f3f6669343d5324a80530e17f4d6a364832"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-power.js",
+      "bytes": 679,
+      "sha256": "cf8a986ab0565743fc37567725daac4d06a4a52b1cd27efce6da15dd91a977f8"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/service-station.js",
+      "bytes": 20335,
+      "sha256": "1c856bab0e6c5feeb97fa7574a25a786b73d24a6f1eaa92dbc7f1cfc03702d25"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/window-interaction.js",
+      "bytes": 2544,
+      "sha256": "5c17facd4c0f8894c1c3e855a63f983ae5ae8994f55102f1dd17806e42b7485b"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/workshop-effects.js",
+      "bytes": 6478,
+      "sha256": "6e267661ae59b71f810ca6958b955ecf381f771e7f093d396939125050bf3b16"
+    },
+    {
+      "action": "KEEP",
+      "path": "js/workshop-missions.js",
+      "bytes": 1567,
+      "sha256": "71a57a8b70f845b0b30ee5c4a685ab98b1f107598825850719fe5e73c04e24ab"
+    },
+    {
+      "action": "KEEP",
+      "path": "os/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "action": "KEEP",
+      "path": "os/TAV-Environment-Center-V1.html",
+      "bytes": 23728,
+      "sha256": "5271a65b0e8cbd531bd1e2c088a235f5e7412a097d8a5fb8231a45b80679d32a"
+    },
+    {
+      "action": "KEEP",
+      "path": "os/TAV-Robot-Studio-V1.html",
+      "bytes": 23143,
+      "sha256": "e2f8739ef42646e7c711d609f85cb01dc3cf57d61e8c99df56a2195e5c421de4"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "CHANGELOG-V28.md",
+      "bytes": 7037,
+      "sha256": "68ed1482a96e15bf9b06abb6e72144e90cac21bab05954fcecc361de9a6cf240"
+    },
+    {
+      "path": "QA-V28.md",
+      "bytes": 24484,
+      "sha256": "87df27e96bcf9b168a8a81c780905adf45bcd4b45f257c95c8651f5d0ed390cf"
+    },
+    {
+      "path": "ASSET-CHANGES-V28.md",
+      "bytes": 5371,
+      "sha256": "d2bfb28e75afe748ff6b2049823e876d05a9de743db177294d0af405e0dd0688"
+    },
+    {
+      "path": "PERFORMANCE-V28.md",
+      "bytes": 5657,
+      "sha256": "589007d6b690dfa7ef62a4f0fd6e29d8b6b9dad4f288cabcbd7afc8d2cb3c5c3"
+    },
+    {
+      "path": "UPDATE-GUIDE-V28.md",
+      "bytes": 7094,
+      "sha256": "8f753a4450fe0ed89513ffc32498e3bec3ad2ec21cadd4baf42e85f134320a44"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "PERBANDINGAN-V28.html",
+      "bytes": 24182,
+      "sha256": "33ccd973b27a31f6def82795f666c7b905c713f6796f065be933eb4ceb9c9209"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Elektronik-HD.png",
+      "bytes": 703690,
+      "sha256": "101734bac5bde5a503eb40705168b676c067f2da8e26cdfc3fa6b8a7ddb51b97"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Guru-HD.png",
+      "bytes": 806030,
+      "sha256": "8b2ba026a4aae0c3168bc17a9b673a4cb4d308de97a9f59dd0ea8b8865264d2a"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Hujan-HD.png",
+      "bytes": 635295,
+      "sha256": "71401924244f54b9ddad32c76925eb1ce432c23980f25779caf49c404bd8fd97"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Jendela-HD.png",
+      "bytes": 805580,
+      "sha256": "64abbbb7ee7bfc4e6cfe679895f32396b623e679c7e077eb0b85b7b7ca67240e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Koridor-HD.png",
+      "bytes": 889244,
+      "sha256": "4e1d391351f41014695ca3269e95cdf754a5ae1de906f4a36ee00ca9d7db32ce"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Koridor-Ringan.png",
+      "bytes": 733325,
+      "sha256": "a4069d50218eff5b6d37115f091525df74125281cb83d1693dd6478846c33469"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Malam-HD.png",
+      "bytes": 686566,
+      "sha256": "d674808e1b6e070fd9b279720302ee6bc9f4e5c4031389f75a818c8beb722e43"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/PC01-HD.png",
+      "bytes": 833312,
+      "sha256": "30d6f4feda65228104c9517b95f427320c240f05c0acc48f21fa6454d57ee2a1"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Padam-HD.png",
+      "bytes": 734406,
+      "sha256": "d215c1c51ac9e15475ef6ca0753a9c3f45b313f240e79964611b1d38b622486e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Printer-HD.png",
+      "bytes": 987985,
+      "sha256": "db57e321503f2982426b7341e63b55f7b58ec4d4fce9524bf2fa94506602ea8e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Senja-HD.png",
+      "bytes": 843692,
+      "sha256": "0d39370639f67e366efaac1c35dc2b447329b118028d6c3cc8717ce457b97c6c"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Siang-HD.png",
+      "bytes": 756467,
+      "sha256": "2345f158abc4498b1b2082329ee732a42d6ff6128cbdb8c99701d56a5d081526"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Siang-Ringan.png",
+      "bytes": 661542,
+      "sha256": "bae50364a3c55eb326235974683ef3be796c5a369ae69d65f9847d0de4781bbd"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/Spawn.png",
+      "bytes": 760401,
+      "sha256": "5a1bad000c17a0afbe033d84bf9cba1d0cf570469b051ea11d6e05b146a1e506"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/base/TV-HD.png",
+      "bytes": 797857,
+      "sha256": "a811b1467d7549d86421e017b721b22ed4d0967aad8e3addad0a5e6d9da72e30"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Elektronik-HD.png",
+      "bytes": 730687,
+      "sha256": "dd444089933508fbfd1c3735cffa208c438b4c39a5133aae7053d2d642d9d2e7"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Elektronik-Ringan.png",
+      "bytes": 601269,
+      "sha256": "1bbe71901a29fc5aabd45d9b4c496e78e464da7798f58349f6914948cf0acb7a"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Guru-HD.png",
+      "bytes": 833138,
+      "sha256": "bf46ca037c2c0d7906e7a3fb32155ddda86b8470a7b407bab9a09f251d0e194e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Guru-Ringan.png",
+      "bytes": 697229,
+      "sha256": "0399a65b4e78f4f7304b91be420c5d5d38ccfdf2e859e7e242eebf911ba11e2f"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Hujan-HD.png",
+      "bytes": 632411,
+      "sha256": "f64bce35387a2e6f1443b62ca218a020afb1a25530d0bf66240ca2c76a092411"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Hujan-Ringan.png",
+      "bytes": 503687,
+      "sha256": "aabe45a95c69e9a1e0fd7c3f768dc7e3d0e90ae306717ce37f8f30e7b017cb88"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Jendela-HD.png",
+      "bytes": 805899,
+      "sha256": "1ee877c8fa48b92fc7ef8b39616ed8c8a6f2c1968106010870836fce025292be"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Jendela-Ringan.png",
+      "bytes": 678816,
+      "sha256": "6cebb579c10b92cf0aab5291bb7594790020e1b458cc16226859dcc75ea6698c"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Koridor-HD.png",
+      "bytes": 875141,
+      "sha256": "1314f8b90c37b160b127f9314c6fd20fc54f7855a9386c56eec391ac5cba1f8a"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Koridor-Ringan.png",
+      "bytes": 740809,
+      "sha256": "83808e54c55297ea600bf2e33e668d296bdc6fb7eca2e76460d9019409715548"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Malam-HD.png",
+      "bytes": 683416,
+      "sha256": "65861853683e4c591b6671de50490aef04f93c7c01db814165d3a3b0cad27905"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Malam-Ringan.png",
+      "bytes": 579832,
+      "sha256": "dacc58ab6ef7ca9f35b83fe90b12d552cf656e848d23422f7950752fcfd7a9d7"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/PC01-HD.png",
+      "bytes": 878845,
+      "sha256": "803d1883c6a678306d90145b1811092972109a08c46bd705a326a6f318773824"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/PC01-Ringan.png",
+      "bytes": 723357,
+      "sha256": "de9d61ff2d46222534ef09c43e1d0e527f5ffeaf2b0c1e7795cec484875531f5"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Padam-HD.png",
+      "bytes": 740799,
+      "sha256": "ff9c382e38ee843040774be7ed2f35aea7d6b0dc519f96e67b24eb92952a5d56"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Padam-Ringan.png",
+      "bytes": 619709,
+      "sha256": "0efc48f57558fa83ccc7777bae82b2c0aa8d27f315f953430f813e1fe3f533dd"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Printer-HD.png",
+      "bytes": 1017919,
+      "sha256": "853b0a5b8c88cad906d92f0093083c5b43088f57f5dc0561a8e67581f4ec1774"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Printer-Ringan.png",
+      "bytes": 867764,
+      "sha256": "3fa8e3c5f5a5b26f489f4d63dc07ac20e8915515eb55fcdf736f666322ece1d8"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Senja-HD.png",
+      "bytes": 823120,
+      "sha256": "7644500dd7b4458d290d787f2c87208ad551fd875b10527b5365244e77112e70"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Senja-Ringan.png",
+      "bytes": 745998,
+      "sha256": "569608b25b7be21ff271a7276ac83fafcf8ccad47c207f4b447fb38e40cdabeb"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Siang-HD.png",
+      "bytes": 767488,
+      "sha256": "96e2300f42b3c3f49e22036757bd9c7677fb820e598ba733d77f371e37524b02"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/Siang-Ringan.png",
+      "bytes": 664256,
+      "sha256": "7524a4aac49c69407f475a9e76d5de44be3c023d2947477af2f650e5569de6f7"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/TV-HD.png",
+      "bytes": 827044,
+      "sha256": "404bfbaceed2c775c9a4b4706c22db73e42140f6016eea52f90d45c2c5652979"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/qa/TV-Ringan.png",
+      "bytes": 686612,
+      "sha256": "f3c733ebbf81026d9543f6b0bcf66d909d399d1903294cd3ec9c86327635229b"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Aktif-guru.png",
+      "bytes": 327430,
+      "sha256": "0a04c72531cf18aeec95f3ec4c39953901a6814de4cfdee437492531b8d6d82a"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Aktif-pc1.png",
+      "bytes": 291723,
+      "sha256": "c13b773950b54346b90499385a35ef2ef05598578eff7fbf9b172c427c985d30"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Aliran.png",
+      "bytes": 176483,
+      "sha256": "657f3b87539436214c157f5822f54594aa79fd3fd7db7234355ce26b36541ee5"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Bangku-Elektronika.png",
+      "bytes": 311271,
+      "sha256": "e097797cc3a4f66a27d56b4d02caaf4bfa498bee44b9846bb0dfa8b7210ecf34"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Bangku-Servis.png",
+      "bytes": 433851,
+      "sha256": "6a79cb64b7197c1d1487db77c4fe95fa0f09d632dccecde0fa3a009aa7060f92"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Bawa.png",
+      "bytes": 245016,
+      "sha256": "c3c96364a354fcca5708cf6db89ba0a08d166c9322781e9aec9df18a1dd2aca2"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Berdiri-PC01.png",
+      "bytes": 289663,
+      "sha256": "15f1cdc1a009b753b46659b284a2d2a045bd11e5c9d2eaac22f3385b8d91f02f"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Dua-Botol.png",
+      "bytes": 222268,
+      "sha256": "42fdbe8b047e42a0538073ffc8d05e37e62817e4b35bb05dc3547faf9cf270aa"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Duduk-PC01.png",
+      "bytes": 238039,
+      "sha256": "3042ca82e2413ff3c969f48c9b9bc0779770a764c62c2f4d0985f2ee0cd179b2"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Freezer-Buka.png",
+      "bytes": 219594,
+      "sha256": "f740b8e94f14ce23b7990c73044a172490473fe86fbd552b986e4464005079e6"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Freezer-Penuh.png",
+      "bytes": 219102,
+      "sha256": "02414bf495023abc9ed9a80e80df637eeae8aff445e11841453694ffe7c87858"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Jendela-Terbuka.png",
+      "bytes": 455982,
+      "sha256": "c386ec5b39db4c0e8bc51334f90f2248b16eb076da44ac08edde9335b21d9662"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kanan-kenmaster.png",
+      "bytes": 220683,
+      "sha256": "8760eb26b43e43374efb4b5e3846990068f13c854599f146bece64e4ef395c7d"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kanan-kimplast.png",
+      "bytes": 284934,
+      "sha256": "3355f2fce43ecfd35aa3515e0230d71cede5f5c41719b30123613a647c366259"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kiri-kenmaster.png",
+      "bytes": 237216,
+      "sha256": "0ce196fba5d055f86754b27303358479e98169f5f72cf9c127953270ae187442"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kiri-kimplast.png",
+      "bytes": 283479,
+      "sha256": "302589d9cf724ae4bbf28cb6807369eb6156bf7009afcf843861364c1c849463"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kisi-Naik.png",
+      "bytes": 450725,
+      "sha256": "03e3102c3f1bbc57f5892ce0d91031eabdb367dc11b801b20706f53e129295d4"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kisi-Turun.png",
+      "bytes": 434338,
+      "sha256": "a4cfb3294c89b35621f2dafe55eb5d75da59894dca1840468b9565d32c01dc2f"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kursi-guru.png",
+      "bytes": 233170,
+      "sha256": "cd35301dec489aa11da3739d4c1687a79084f4224027f1ccd7dc4e63b93d1a5e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Kursi-pc1.png",
+      "bytes": 246947,
+      "sha256": "dc61a737c4b00aa3e0d31a70773bdb0e8a7516211e972ce7518789e8c7aa2812"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Monitor-Penuh.png",
+      "bytes": 75781,
+      "sha256": "5ecf5407df8f69c6e96513f8c07a1b42fadae8a9078f7fc48310ecb209a2e1ad"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Osiloskop.png",
+      "bytes": 281833,
+      "sha256": "666326c613f5f5fc760bd071ba3540570b6c12647183f9364f1762b0e20d7426"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Pemulihan-V26.png",
+      "bytes": 101510,
+      "sha256": "e85969ef22353962670a2d72138e1f26d5f3e32c92b79f4f335b141abc6af824"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Pemulihan-V27.png",
+      "bytes": 95097,
+      "sha256": "d42592dbf037305d81bc393617d9c596bb10acc7d9167736ee66345bb28b7efd"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Peralatan.png",
+      "bytes": 242386,
+      "sha256": "771ff908e79d6bc0282fc02d828ed4443019cee58475bb29a309423c013646c6"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Potret.png",
+      "bytes": 78739,
+      "sha256": "98ed54ebbd393d85f5522768dc0a497faf34b8cc40a52c82bcbf99b50968013f"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Sakelar.png",
+      "bytes": 122081,
+      "sha256": "9f509e6c537d79598e7abcfea97bf92d183603e40316ffa539455f973a201ac6"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/Tanpa-Depth.png",
+      "bytes": 108300,
+      "sha256": "18ba3a01cab47c1cd633843aaf78c47f987d9592eaaa9be3b0e33f77d6813b38"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/views/WebGL-Terputus.png",
+      "bytes": 34134,
+      "sha256": "dcac39aac106bb20fcb062010caa1f166162070c4eac6c8f6d22612a8705a891"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/scan/appliances.json",
+      "bytes": 7450,
+      "sha256": "44150326efa7d187e383a5979f7e5894bdb5d4b27ccefd611233d497f4671e2e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/scan/denah.svg",
+      "bytes": 3453,
+      "sha256": "7784af3f9d3693d4752e99fbdb784081a53a5e043119dff6927e835257bfad5d"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/scan/hasil.json",
+      "bytes": 247,
+      "sha256": "f775027f5f240f8bb17e82a9a817b496bd1d71bbf0b3d31408502d10afed4a84"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/scan/pemeriksaan.tsv",
+      "bytes": 21368,
+      "sha256": "c3d20151c67b446526a51f8c01154bbe4a7a92e65eb08c2c95cdae17765c295c"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/scan/referensi.tsv",
+      "bytes": 3337,
+      "sha256": "f2b87e4a01ccd3bd0cc0437226957641c43a179d92ec814776edb18038d28a3c"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/baseline.log",
+      "bytes": 3782,
+      "sha256": "4037ab2106dd143f745dec1493130b3f3c2ec1c04c63b7ebaa7cb5662108c510"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/final-scenes.log",
+      "bytes": 5651,
+      "sha256": "f06002b438dfd82121be7fb392a7a974e9a91bcdd385337e49152a874bbebbc3"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/benchmark.log",
+      "bytes": 1801,
+      "sha256": "616fd7f4bb4a6336cef7e28fea7aa957d66b791a4bad6765c42cf1ed3c0da536"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/drawers.log",
+      "bytes": 2693,
+      "sha256": "6b789d5469b55d13a8db4fcfcfed89674dbb8f7a0cf86610758d99cdca06277a"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/pc.log",
+      "bytes": 3970,
+      "sha256": "88672c371dfe988ad36ed7ac1cecd3c38c9f46d3d957f1e8346813517a23ddd1"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/pc2.log",
+      "bytes": 4328,
+      "sha256": "a5b6934f92409a54a9544c2c120955f51002d8cb9c88a8a760aefff0d8b057ff"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/motion.log",
+      "bytes": 9178,
+      "sha256": "b164cb2a37b42c8535ae7240ee77ff9215427c733310d8b2612b31d69484b9d1"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/bridges.log",
+      "bytes": 1353,
+      "sha256": "e1bbcdfd75017c02345daf4e32d362510981d079692e0f72c8522f55e6128247"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/objects.log",
+      "bytes": 3009,
+      "sha256": "97faee31bb44abe07038feb63ed03380a91e9a43118cbf8fa676ec5dbed6107b"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/recovery.log",
+      "bytes": 3251,
+      "sha256": "c7e4a030134c2c3349bcc185c3668e3da69e4e1d143e7f815dfbe823868e88ab"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/regress.log",
+      "bytes": 4496,
+      "sha256": "e2811e809895c92cf962258e3fb65cf596b1ce5169f9a8c6062275c34cc7a4a7"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/water.log",
+      "bytes": 5133,
+      "sha256": "54053230019168c3080e7b3fa2496aa66b80877dc6f0aa6fd7f66635504ab1af"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/walk.log",
+      "bytes": 5103,
+      "sha256": "200766c4ff801ee1b1a5d3fbcd2d5eb95ac9825576bdc1d85fbffa03adb18046"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/warm.log",
+      "bytes": 1141,
+      "sha256": "a64b7dcca36ef05eb9fc46224ae1079b015ddbfbb7105acd4378e5288c530d7e"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/retest.log",
+      "bytes": 2045,
+      "sha256": "4b4a2dc96c6373ae2bbd31a677372a2b4de664bbb4b5179830cc6f862a715066"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/teacher.log",
+      "bytes": 1915,
+      "sha256": "870e3a481d43bdaf1633fcf775f0dcf058a20014399eabcf66287fc454a7eec3"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/cycles.log",
+      "bytes": 488,
+      "sha256": "16b2815e5ddf2fa3bbc05cdb0f7bd7203f0e85625a811e7a9860ada64a23dd11"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/kamera.json",
+      "bytes": 15403,
+      "sha256": "b7b46e26928061c4f337e23d849a7d6e45b0048385abd91ecb9ecd529fa55969"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/performance-hd.json",
+      "bytes": 1823,
+      "sha256": "58a286277f79bef10bd28904019996bc026958e55a4ff789a5d785f18b4928bc"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/performance-light.json",
+      "bytes": 2092,
+      "sha256": "d5717a3b049c9a34efff4fa28af84824f42fb4476992baf8116ab74c3bf34456"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/pre/performance-hd.json",
+      "bytes": 1979,
+      "sha256": "1fb00fb80c2a79246c32260a477d447bf0f51bd14ab7eef8589852107b82ab82"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/pre/performance-light.json",
+      "bytes": 2402,
+      "sha256": "b473bd02925abddba56591ccb94e27b2c954977c5a94adac7948b42956e5c513"
+    },
+    {
+      "path": "BEFORE-AFTER-HD/logs/PERFORMANCE-V28.md",
+      "bytes": 5657,
+      "sha256": "589007d6b690dfa7ef62a4f0fd6e29d8b6b9dad4f288cabcbd7afc8d2cb3c5c3"
+    }
+  ],
+  "checks": [
+    "runtime memuat seluruh berkas ADD dan REPLACE sesuai urutan unggah. Path dimulai di root repo.",
+    "unchangedFromV27 adalah prasyarat V27 yang tetap di tempat. Berkas tersebut tidak dimasukkan ulang ke dalam patch.",
+    "documentation berada di root ZIP utama. evidence berada dalam ZIP bukti terpisah. Folder files hanya untuk unduhan individual.",
+    "Hash manifest sendiri, ZIP, indeks, dan laporan setelah pengemasan ada di SHA256SUMS-V28.txt untuk menghindari referensi melingkar. SHA256SUMS-V28.txt mengecualikan dirinya sendiri."
+  ]
+}
