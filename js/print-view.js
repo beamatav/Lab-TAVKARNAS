@@ -20,6 +20,7 @@ window.TAVPrintView=function(gl,room,bind){
    N=mat3(model)*col;P=p;U=uv;L=local;
  }`;
  const fs=`precision ${precision} float;
+ uniform vec3 roomLight;
  varying vec3 N,P,L;
  varying vec2 U;
  uniform sampler2D baseMap,normalMap,finishMap;
@@ -41,7 +42,7 @@ window.TAVPrintView=function(gl,room,bind){
      rgb+=vec3(.10,.19,.18)*stripe*(1.-smoothstep(.00001,.00045,abs(L.y-cap)));
    }
    rgb+=accent*vec3(.025,.12,.1);
-   gl_FragColor=vec4(pow(max(rgb,vec3(0.)),vec3(1./2.2)),1.);
+   gl_FragColor=vec4(pow(max(rgb*roomLight,vec3(0.)),vec3(1./2.2)),1.);
  }`;
  const program=gl.createProgram();
  for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -57,7 +58,7 @@ window.TAVPrintView=function(gl,room,bind){
  for(const [i,k] of ['baseMap','normalMap','finishMap'].entries())gl.uniform1i(u[k],i);
  gl.useProgram(room);
  function camera(eye,yaw,pitch,lens,aspect,near=.002,far=24){
-   gl.useProgram(program);gl.uniform3fv(u.eye,eye);
+   gl.useProgram(program);gl.uniform3fv(gl.getUniformLocation(program,'roomLight'),TAVModels.ambient||[1,1,1]);gl.uniform3fv(u.eye,eye);
    gl.uniform4f(u.rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
    gl.uniform2f(u.scale,lens/aspect,lens);
    gl.uniform2f(u.depth,(far+near)/(far-near),2*far*near/(far-near));

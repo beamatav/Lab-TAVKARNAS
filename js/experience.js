@@ -46,13 +46,23 @@
    }finally{clearTimeout(timer);boot.pending.delete(name);}
  }
  start.onclick=full.onclick=fullscreen;
- qualityButton.onclick=()=>{quality=quality==='hd'?'light':'hd';qualityButton.textContent=quality==='hd'?'HD':'Ringan';};
+ function setQuality(value){
+   quality=value==='hd'||value==='high'?'hd':'light';
+   qualityButton.textContent=quality==='hd'?'HD':'Ringan';
+   try{localStorage.setItem('tav.experience.quality.v1',quality)}catch{}
+   dispatchEvent(new CustomEvent('tavquality',{detail:quality}));
+ }
+ try{
+   const old=JSON.parse(localStorage.getItem('tav.os.settings.v1')||'{}').quality;
+   setQuality(localStorage.getItem('tav.experience.quality.v1')||old||'hd');
+ }catch{setQuality('hd')}
+ qualityButton.onclick=()=>setQuality(quality==='hd'?'light':'hd');
  addEventListener('resize',refresh);addEventListener('orientationchange',refresh);
  document.addEventListener('fullscreenchange',refresh);
  $('view').addEventListener('webglcontextlost',e=>{
    e.preventDefault();boot.fail('Konteks WebGL terputus. Tutup tab berat untuk mengosongkan memori grafis.');
  });
- window.TAVExperience={get quality(){return quality;},canPlay:()=>loaded&&!boot.error&&entered&&!portrait(),progress,read,
+ window.TAVExperience={setQuality,get quality(){return quality;},canPlay:()=>loaded&&!boot.error&&entered&&!portrait(),progress,read,
    ready(){if(!boot.ready())return;loaded=true;bar.value=1;refresh();},fail:boot.fail};
  refresh();
 })();

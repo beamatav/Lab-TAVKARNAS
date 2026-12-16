@@ -62,7 +62,7 @@ function validate(v,items){
  return v;
 }
 
-export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,refresh,colorIndex}){
+export async function createLab({gl,getUniforms,setSceneAttrib,bench,root,refresh,colorIndex}){
  const folder='./assets/models/electronics/';
  const [layout,cabinet,parts,grid,uno,esp]=await Promise.all(['Electronics_Workbench_V1_Placement','Component_Cabinet_V1_Drawers','Electronic_Components_V1_SnapPoints','Breadboard_V1_SnapPoints','Arduino_Trainer_V1_SnapPoints','ESP32_Trainer_V1_SnapPoints'].map(n=>TAVExperience.read('./assets/data/electronics/'+n+'.json','json')));
  const library=new Map(parts.components.map(c=>[c.id,c]));
@@ -71,8 +71,7 @@ export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,r
  const models=new Map(),pending=new Map();
  let disposed=false;
  function disposeModel(m){
-   gl.deleteBuffer(m.buffer);if(m.ib)gl.deleteBuffer(m.ib);
-   for(const tex of new Set(m.ranges.map(r=>r.texture)))gl.deleteTexture(tex);
+   TAVModels.dispose(gl,m);
  }
  async function load(id,file){
    if(models.has(id))return;
@@ -172,6 +171,7 @@ export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,r
    return (bench.x-w-z-(progress.get(group)||0)-eye[0])**2+(v+y-eye[1])**2+(bench.z+u+x-eye[2])**2;
  };
  function draw(glass,eye){
+   const {p0,p1,p2,opacity,screenFlag}=getUniforms();
    // yaw -90°: (u,v,w) -> (-w,v,u). Pivot rotations act on baked vertices.
    const angles={Knob_SELECTOR:-s.mode*.5,Knob_VOLTAGE:-s.volt*.7,Knob_MAIN:-s.hz*.4,Knob_VERTICAL_SCALE:-s.gain,Knob_HORIZONTAL_SCALE:-s.span};
    function instance(id,[u,v,w],index=-1){
@@ -188,6 +188,7 @@ export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,r
        gl.uniform4f(p0,q,0,-c,bench.x-w-off+(down&&!vertical?.001:0));
        gl.uniform4f(p1,k,h,0,v+py-k*px-h*py-(down&&vertical?.00045:0));
        gl.uniform4f(p2,c*h,-k,q,bench.z+u+px-h*px+k*py);
+       if(screenFlag)gl.uniform1i(screenFlag,g===LCD);
        if(g===LCD)return texture(id,screen(id));
        if(g===lamp&&s.lamp||['LED_POWER','LED_OUTPUT'].includes(g)&&s.dc||
           ['LED_PWR','LED_ON'].includes(g)&&trainer.run||
@@ -205,7 +206,7 @@ export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,r
        ranges.sort((a,b)=>distance(b,position,eye)-distance(a,position,eye));
      }
      try{TAVModels.draw(gl,m,setSceneAttrib,opacity,null,glass,pose,ranges);}
-     finally{if(luminous)gl.enableVertexAttribArray(colorIndex);}
+     finally{if(luminous)gl.enableVertexAttribArray(colorIndex);if(screenFlag)gl.uniform1i(screenFlag,0)}
    }
    for(const [id,position] of poses)instance(id,position);
    placeParts();
@@ -540,7 +541,9 @@ export async function createLab({gl,p0,p1,p2,opacity,setSceneAttrib,bench,root,r
    const chosen=targets.sort((a,b)=>a.distance-b.distance)[0];
    if(chosen)command(chosen.action);
  }
- return {tick,draw,open:render,dispose(){
+ return {tick,draw,open:render,
+   get shadowKey(){return [models.size,...progress.values(),...s.board,...s.rotation].join(',')},
+   dispose(){
    disposed=true;for(const m of models.values())disposeModel(m);
    for(const screen of screens.values())gl.deleteTexture(screen.tex);
    gl.deleteTexture(lit);

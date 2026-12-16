@@ -21,6 +21,7 @@ window.TAVEnvironmentView=function(gl,room,bind){
    P=p;N=axes*(col/max(sq,vec3(1.e-9)));U=uv;
  }`;
  const fs=`precision ${precision} float;
+ uniform vec3 roomLight;
  varying vec3 P,N;
  varying vec2 U;
  uniform sampler2D baseMap,normalMap,finishMap;
@@ -71,7 +72,7 @@ window.TAVEnvironmentView=function(gl,room,bind){
    float gloss=pow(max(dot(n,normalize(l+v)),0.),mix(82.,9.,mr.y));
    vec3 lit=albedo*(.54+.13*n.y+.42*max(dot(n,l),0.));
    lit+=gloss*mix(vec3(.046*specular),albedo,mr.x)*(.98-.58*mr.y);
-   gl_FragColor=vec4(pow(max(lit,vec3(0.)),vec3(.45455)),1.);
+   gl_FragColor=vec4(pow(max(lit*roomLight,vec3(0.)),vec3(.45455)),1.);
  }`;
  const program=gl.createProgram();
  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -124,7 +125,7 @@ window.TAVEnvironmentView=function(gl,room,bind){
    return count>0;
  }
  function begin(eye,yaw,pitch,lens,aspect,near,far,phase){
-   last=null;bound=null;eyeY=eye[1];gl.useProgram(program);
+   last=null;bound=null;eyeY=eye[1];gl.useProgram(program);gl.uniform3fv(gl.getUniformLocation(program,'roomLight'),TAVModels.ambient||[1,1,1]);
    gl.uniform3fv(u.eye,eye);gl.uniform4f(u.rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
    gl.uniform2f(u.scale,lens/aspect,lens);gl.uniform2f(u.depth,(far+near)/(far-near),2*far*near/(far-near));
    gl.uniform1f(u.phase,phase);gl.vertexAttrib3f(offset,0,0,0);

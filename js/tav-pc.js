@@ -21,6 +21,13 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
    if(dock.hidden!==!nearest)dock.hidden=!nearest;
    if(nearest&&sit.textContent!=='Duduk · '+nearest.name)sit.textContent='Duduk · '+nearest.name;
  }
+ let environment=null;
+ const quality=()=>TAVExperience.quality==='hd'?'high':'low';
+ addEventListener('tavquality',()=>{if(current)tell(current,'TAV_ENV_QUALITY',{quality:quality()})});
+ function envChannel(seat){
+   if(!seat?.ready||seat!==current||seat.frame.hidden||document.hidden)return null;
+   try{return seat.frame.contentWindow.TAVDesktop.envChannel()}catch{return null}
+ }
  function tell(seat,type,data){
    if(seat===current&&seat.ready)seat.frame.contentWindow.postMessage({type,visit,...data},location.origin);
  }
@@ -33,7 +40,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
      return;
    }
    seat.frame.hidden=false;
-   tell(seat,'tav:seat',{electronics:1,name:seat.name,teacher:!!seat.teacher,jobs:printers.list()});
+   tell(seat,'tav:seat',{quality:quality(),electronics:1,name:seat.name,teacher:!!seat.teacher,jobs:printers.list()});
    seat.frame.focus();
  }
  function mount(seat){
@@ -54,7 +61,7 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
        desktop.boot();clearTimeout(timer);seat.ready=true;seat.failed=false;show(seat);
      }catch(e){console.warn('TAV OS',e);fail();}
    });
-   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=26p1';
+   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=27p1';
    screen.append(frame);
  }
  function enter(){
@@ -77,6 +84,14 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
  window.addEventListener('message',async e=>{
    const seat=current,m=e.data,token=visit;
    if(!seat?.ready||e.origin!==location.origin||e.source!==seat.frame.contentWindow||m?.visit!==token)return;
+   if(m.type==='TAV_ENV_MOUNT'||m.type==='TAV_ENV_COMMAND'||m.type==='TAV_ENV_PREF'){
+     if(m.version!==1||m.seat!==seat.name||seat.frame.hidden||document.hidden)return;
+     if(m.type==='TAV_ENV_PREF'){
+       if(['high','medium','low'].includes(m.quality)&&seat.frame.contentWindow.TAVDesktop.settingsActive())TAVExperience.setQuality(m.quality);
+       return;
+     }
+     environment?.relay(envChannel(seat),m,r=>tell(seat,r.type,r));return;
+   }
    if(m.type==='TAV_ELECTRONICS_OPEN'&&m.version===1&&m.seat===seat.name&&!seat.frame.hidden&&!document.hidden){
      leave();electronics();return;
    }
@@ -143,11 +158,12 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
  }
 
  function tick(t){
+   environment?.stream(envChannel(current),t,r=>tell(current,r.type,r));
    if(channel&&(!live(current,channel)||document.hidden))disconnect();
    if(current?.ready&&t-lastSync>=300){
      lastSync=t;tell(current,'tav:queue',{jobs:printers.list()});
    }
  }
- return {nearby,leave,tick,attachRobots,get active(){return !!current;}};
+ return {attachEnvironment(api){environment=api},nearby,leave,tick,attachRobots,get active(){return !!current;}};
 };
 window.TAVComputers.v24=true;

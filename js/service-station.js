@@ -71,6 +71,7 @@ window.TAVService = (() => {
     }
     const frag=`${derivatives?'#extension GL_OES_standard_derivatives : enable':''}
       precision ${precision} float;
+ uniform vec3 roomLight;
       varying vec3 N,P;
       varying vec2 T;
       uniform sampler2D baseMap,normalMap,surfaceMap;
@@ -147,7 +148,7 @@ window.TAVService = (() => {
         }
         if(light>=1.)color+=vec3(.02,.85,.62)*light;
         if(light<0.)color+=vec3(.85,.31,.025)*(-light);
-        gl_FragColor=vec4(pow(max(color,vec3(0.)),vec3(1./2.2)),1.);
+        gl_FragColor=vec4(pow(max(color*roomLight,vec3(0.)),vec3(1./2.2)),1.);
       }`;
     const program=gl.createProgram();
     for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,frag]]){
@@ -333,7 +334,7 @@ window.TAVService = (() => {
   function draw(gl,room,bind,visible,eye,yaw,pitch,lens,aspect,near,far){
     if(!visible(deskX-.12,.6,deskZ-.46,1.68))return;
     const {program,u}=pass;
-    gl.useProgram(program);
+    gl.useProgram(program);gl.uniform3fv(gl.getUniformLocation(program,'roomLight'),TAVModels.ambient||[1,1,1]);
     gl.uniform3fv(u.eye,eye);
     gl.uniform2f(u.deskEye,eye[0]-deskX,eye[2]-deskZ);
     gl.uniform4f(u.rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));

@@ -61,7 +61,7 @@ window.TAVPlay=(()=>{
       <div id="ssSound">
        ${slider('master','Volume utama',43)}${slider('effects','Efek suara',83)}${slider('ambient','Suasana lab',26)}
        ${slider('sensitivity','Sensitivitas',100,180)}
-       <label>Kualitas efek<select id="wsQuality"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></label>
+       <label>Kualitas efek<select id="wsQuality"><option value="light">Ringan</option><option value="hd">HD</option></select></label>
        ${btn('mute','Bisukan suara','sound','Bisukan suara')}
       </div>
       <div id="wsModes">${Q.modes.map(([title,goal],i)=>'<button data-do="mission'+i+'"><small>0'+i+'</small><span><b>'+title+'</b><em>'+goal+'</em></span>'+icon('next')+'</button>').join('')}</div>
@@ -73,7 +73,9 @@ window.TAVPlay=(()=>{
    $('#serviceTarget').onchange=e=>{select(+e.target.value,true);e.target.value=selected;};
    $('#serviceCamera').onchange=e=>{G.enable(false);camera(+e.target.value);};
    $('#serviceZoom').oninput=e=>zoom(+e.target.value);
-   $('#wsQuality').onchange=e=>{F.quality=e.target.selectedIndex;dirty=true;};
+   const syncQuality=()=>{const q=TAVExperience.quality;$('#wsQuality').value=q;F.quality=q==='hd'?2:0;dirty=true;};
+   $('#wsQuality').onchange=e=>TAVExperience.setQuality(e.target.value);
+   addEventListener('tavquality',syncQuality);syncQuality();
    $('#ssSound').oninput=e=>{
      const input=e.target;if(input.tagName!=='INPUT')return;
      input.nextElementSibling.textContent=input.value+'%';
