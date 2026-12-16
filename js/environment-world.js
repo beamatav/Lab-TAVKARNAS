@@ -1,5 +1,5 @@
 // Retry the failed dependency too, even on browsers that cache module load errors.
-const query=new URL(import.meta.url).search||'?v=27p1';
+const query=new URL(import.meta.url).search||'?v=28p1';
 const [{default:parts},{createState},{renderer}]=await Promise.all([
  import('./environment-parts.js'+query),import('./environment-state.js'+query),import('./environment-render.js'+query)
 ]);
@@ -94,7 +94,7 @@ function controls(state,clear,refresh,stats,canvas){
    root.replaceChildren();
    if(view==='environment'){
      const iframe=document.createElement('iframe');iframe.title='TAV Environment Center';
-     iframe.src='./os/TAV-Environment-Center-V1.html?v=27p1';root.append(iframe);
+     iframe.src='./os/TAV-Environment-Center-V1.html?v=28p1';root.append(iframe);
    }
    if(view==='switch')zones.forEach((name,i)=>option(name,()=>state.update({zones:s.zones.map((v,j)=>i===j?!v:v),autoLights:false}),s.zones[i]));
    if(view==='fan')for(const [k,n] of Object.entries({off:'Mati',low:'Pelan',medium:'Sedang',high:'Cepat',auto:'Auto'}))option(n,()=>state.update({fan:k}),s.fan===k);
@@ -156,6 +156,7 @@ function controls(state,clear,refresh,stats,canvas){
  return {tick,heads,open,targets,has:k=>options.has(k),get camera(){return camera},get active(){return box.open},
  dispose(){events.abort();close();box.remove();for(const o of options.values())o.remove()}};
 }
+export const build='28p1';
 export async function create(opts){
  const {gl,room,bind,atlas,visible,signal}=opts,models=new Map();
  let gfx,state,lcd,ui;

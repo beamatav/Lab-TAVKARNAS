@@ -541,7 +541,21 @@ export async function createLab({gl,getUniforms,setSceneAttrib,bench,root,refres
    const chosen=targets.sort((a,b)=>a.distance-b.distance)[0];
    if(chosen)command(chosen.action);
  }
- return {tick,draw,open:render,
+ const hitSizes=[[.073,.088,.034],[.158,.078,.068],[.131,.056,.164],[.128,.078,.165],[.083,.008,.029],[.038,.011,.027],[.016,.01,.026],[.247,.154,.088]];
+ function targets(box,open){
+  hitSizes.forEach((half,i)=>{
+   const [u,v,w]=poses.get(slots[i]);
+   box('el/'+slots[i],[bench.x-w,v+half[1],bench.z+u],half.map((v,j)=>half[2-j]+.002),()=>open(i),2.15,0,5);
+  });
+ }
+ return {tick,draw,open:render,targets,
+   focusTool(i){if(Number.isInteger(i)&&i>=0&&i<=8){tab=i;inspect=true;render()}},
+   async stock(id){
+    const part=library.get(id);if(!part)throw Error(id);
+    await load(id,'Individual/'+part.file);return models.get(id);
+   },
+   selectStock(id){if(library.has(id)){item=id;tab=4;notice=label(id)+' · ketuk titik kosong';render()}},
+
    get shadowKey(){return [models.size,...progress.values(),...s.board,...s.rotation].join(',')},
    dispose(){
    disposed=true;for(const m of models.values())disposeModel(m);

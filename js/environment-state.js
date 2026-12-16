@@ -122,8 +122,8 @@ export function createState({sash,ac,applyAC,refresh}){
    fx.cloud=smooth(fx.cloud,w[2],.82);fx.rain=smooth(fx.rain,w[3]*strength,1.35);
    fx.fog=smooth(fx.fog,w[4]*(.35+strength),1);fx.wet=smooth(fx.wet,fx.rain,fx.rain>fx.wet?.55:.075);
    fx.flash=!s.reduceFlash&&!reduce.matches&&s.weather==='storm'?Math.max(0,1-Math.abs(fx.time%23-11)*1.6)*.12:0;
-   fx.tilt=move(fx.tilt,(s.blindLift||fx.lift)?0:s.blindTilt,120);
-   if(!fx.tilt)fx.lift=move(fx.lift,s.blindLift,70);
+   fx.tilt=move(fx.tilt,(s.blindLift||fx.lift)?0:s.blindTilt,290);
+   if(!fx.tilt)fx.lift=move(fx.lift,s.blindLift,134);
    s.zones.forEach((v,i)=>fx.rock[i]=move(fx.rock[i],v?5:-5,65));
    const fan=!s.mains?'off':s.fan==='auto'?(sim.temp>28?'high':sim.temp>25?'low':'off'):s.fan;
    fx.rpm=smooth(fx.rpm,({off:0,low:360,medium:650,high:950})[fan],3.2);

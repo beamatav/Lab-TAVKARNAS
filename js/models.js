@@ -10,8 +10,16 @@ window.TAVModels=(()=>{
  const pow2=(x,limit)=>Math.min(limit,2**Math.ceil(Math.log2(Math.max(1,x))));
  // One packed normal + material attribute per vertex, independent of the legacy stride.
  const surfaces=new WeakMap(),filtered=new Set();let filterBudget=2;
+ const budgets=new WeakMap();
+ function budget(gl){
+   if(budgets.has(gl))return budgets.get(gl);
+   const dbg=gl.getExtension('WEBGL_debug_renderer_info'),name=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'';
+   const edge=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+   const high=edge>=8192&&navigator.deviceMemory>=8&&!/SwiftShader|llvmpipe|software|Adreno|Mali|PowerVR/i.test(name)&&name;
+   const cap={edge,shadow:high?4096:2048,pixels:high?3686400:2073600};budgets.set(gl,cap);return cap;
+ }
  function quality(gl){
-   filterBudget=TAVExperience.quality==="hd"?8:1;
+   filterBudget=TAVExperience.quality==="hd"?budget(gl).shadow===4096?16:8:1;
    const prev=gl.getParameter(gl.TEXTURE_BINDING_2D);
    for(const t of filtered)if(gl.isTexture(t)){gl.bindTexture(gl.TEXTURE_2D,t);sharpen(gl)}else filtered.delete(t);
    gl.bindTexture(gl.TEXTURE_2D,prev);
@@ -19,7 +27,7 @@ window.TAVModels=(()=>{
  function sharpen(gl){filtered.add(gl.getParameter(gl.TEXTURE_BINDING_2D));const ext=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(filterBudget,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1));}
  function white(gl){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;}
  async function load(gl,url,options={}){const ab=await TAVExperience.read(url),dv=new DataView(ab);if(dv.getUint32(0,true)!==0x46546c67||dv.getUint32(4,true)!==2)throw Error('Invalid GLB '+url);let g,bin;for(let o=12;o+8<=ab.byteLength;){const l=dv.getUint32(o,true),t=dv.getUint32(o+4,true);if(t===0x4e4f534a)g=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,o+8,l)).replace(/\0+$/,''));if(t===0x004e4942)bin=new DataView(ab,o+8,l);o+=8+l;}if(!g||!bin)throw Error('Incomplete GLB '+url);
-  const buckets=new Map(),indexed=!!gl.getExtension('OES_element_index_uint');
+  let buckets=new Map();const indexed=!!gl.getExtension('OES_element_index_uint');
   function visit(id,parent,group="fixed"){const node=g.nodes[id],m=mul(parent,matrix(node));if(options.hinges&&["Door_Leaf_Left","Door_Leaf_Right"].includes(node.name))group=node.name;if(options.namedGroups?.includes(node.name)){
      group=node.name;
      if(options.pivots)options.pivots[group]=m.slice(12,15);
@@ -37,6 +45,9 @@ window.TAVModels=(()=>{
    bucket.surfaces.push(surface);bucket.chunks.push(v);bucket.length+=v.length;
   }for(const c of node.children||[])visit(c,m,group)}
   for(const id of (g.scenes[g.scene??0].nodes||[]))visit(id,I);
+  // Keep opaque organizer parts with matching texture next to one another in
+  // the original vertex/index streams. No duplicate buffers or lower-detail meshes.
+  if(options.batchClosed)buckets=new Map([...buckets].sort((a,b)=>a[1].tex-b[1].tex));
   const total=Array.from(buckets.values()).reduce((s,b)=>s+b.length,0),data=new Float32Array(total),ranges=[],textures=new Map(),indexData=indexed?new Uint32Array(Array.from(buckets.values()).reduce((n,b)=>n+b.indexCount,0)):null;let offset=0,indexOffset=0;
   // Decode textures first; GL state changes only in synchronous sections to avoid conflicting with live animation.
   for(const b of buckets.values()){let texture=textures.get(b.tex);if(!texture){let image=null,sampler={};if(b.tex===-2){image=await createImageBitmap(await TAVExperience.read('./assets/textures/frost.png','blob'));}else if(b.tex>=0){const t=g.textures[b.tex],im=g.images[t.source],v=g.bufferViews[im.bufferView];sampler=(g.samplers||[])[t.sampler]||{};const blob=new Blob([new Uint8Array(bin.buffer,bin.byteOffset+(v.byteOffset||0),v.byteLength)],{type:im.mimeType||'image/png'});image=await createImageBitmap(blob);}
@@ -54,5 +65,5 @@ window.TAVModels=(()=>{
    gl.deleteBuffer(surfaces.get(m.buffer));gl.deleteBuffer(m.buffer);if(m.ib)gl.deleteBuffer(m.ib);
    for(const t of new Set(m.ranges.map(r=>r.texture))){filtered.delete(t);gl.deleteTexture(t)}
  }
- return {load,draw,sharpen,quality,surfaces,dispose};
+ return {load,draw,budget,sharpen,quality,surfaces,dispose};
 })();

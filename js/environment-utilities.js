@@ -51,7 +51,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
      out[j+r]=a[r]*b[j]+a[r+4]*b[j+1]+a[r+8]*b[j+2]+a[r+12]*b[j+3];
    return out;
  }
- const rackScale=[1.32,1.09,1.22],coldScale=1.28,chairScale=1.20,tapScale=1.22;
+ const rackScale=[1.32,1.09,1.22],coldScale=1.435,chairScale=1.20,tapScale=1.3664,supportScale=1.344;
  const rackPose=align([-2.2,0,5.067],rack,'Back_Wall_Anchor',0,rackScale);
  const pair=anchor(shoes,'Pair_Placement_Anchor'),positions=[];
  // Keep the original pair size. Leave open spaces on alternating shelves.
@@ -60,16 +60,17 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
    positions.push(slot.map((v,i)=>v-pair[i]));
  }
  const copies=view.instances(positions),identity=translate(0,0,0);
- const freezerPose=align([-3.86,0,3.26],freezer,'Back_Wall_Anchor',Math.PI/2,coldScale);
+ const freezerPose=align([-3.86,0,3.22],freezer,'Back_Wall_Anchor',Math.PI/2,coldScale);
  freezerPose[13]=-coldScale*anchor(freezer,'Floor_Anchor')[1];
  // The six seats follow their monitor centres. Align the last seat with the
  // existing seated workshop viewpoint, leaving its approach clear.
  const chairs=desks.map(d=>[d.x-d.s*.72,0,d.monitorZ]);
  chairs.push([TAVService.deskX-.06,0,TAVService.deskZ+.626]);
- const station=[-3.47,0,2.18];
+ chairs.push([2.68,0,-2.95]);
+ const station=[-3.435,0,2.482];
  const chairPose=align([0,0,0],stool,'Floor_Anchor',Math.PI/2,chairScale);
- const stoolPose=compose(translate(...station),chairPose);
- const chairBatch=view.instances([...chairs,station],true);
+ const stoolPose=align(station,stool,"Floor_Anchor",Math.PI/2,supportScale);
+ const chairBatch=view.instances(chairs,true);
  const chairHeight=chairScale*stool.high[1];
  const chairRadius=.212*chairScale;
  function seatHits(x,z){
@@ -128,7 +129,18 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
    patches.push([x,z,chairRadius,chairRadius]);
    for(const [dx,dz] of feet)patches.push([x+dx,z+dz,.039*chairScale,.039*chairScale]);
  }
+ patches.push([station[0],station[2],.267,.267]);
  const contacts=view.contacts(patches,mat);
+ function updateSeats(){
+  chairBatch.mask=-1;
+  let i=2;
+  for(const [x,,z] of chairs){
+   patches[i][0]=x;patches[i++][1]=z;
+   for(const [dx,dz] of feet){patches[i][0]=x+dx;patches[i++][1]=z+dz}
+  }
+  contacts.update();dirty();
+ }
+ let cold=null;
  const glass=view.lathe([[0,0],[.018,0],[.019,.003],[.024,.077],[.0238,.08],[.0228,.08],[.0219,.078],[.017,.005],[0,.005]],mat);
  const rim=view.lathe([[.0225,.078],[.024,.078],[.024,.08],[.0225,.08]],mat);
  const fill=view.lathe([[0,0],[.017,0],[.0214,1],[0,1]],mat);
@@ -156,6 +168,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
  const rackBox=footprint(rack,rackPose),rackHeight=rack.high[1]*rackScale[1]+shoes.high[1];
  const rackDepth=rackBox[3]-5;
  obstacles.push(rackBox,footprint(freezer,freezerPose),footprint(stool,stoolPose));
+ const dockBounds=[freezerPose[12]-.24,freezerPose[12]+.286,freezerPose[14]+.408,freezerPose[14]+.623];
  const sash=TAVSash(windowModel,-2.2,1.26,5);
  let lidOpen=false,lift=0,pressed=0,hasCup=false,pouring=false,amount=0,phase=0,sound=null;
  let nearLid=false,nearTap=false,nearWindow=false;
@@ -251,7 +264,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
    const sx=Math.sin(yaw),sz=-Math.cos(yaw);
    nearWindow=available&&Math.hypot(x+2.52,z-5)<1.98&&((-2.52-x)*sx+(5-z)*sz)>.12;
    nearLid=inside&&!nearWindow&&Math.hypot(x-cabinet[0],z-cabinet[2])<1.82;
-   nearTap=inside&&!nearWindow&&Math.hypot(x-nozzle[0],z-nozzle[2])<1.72;
+   nearTap=cold?cold.mode()==="water":inside&&!nearWindow&&Math.hypot(x-nozzle[0],z-nozzle[2])<1.72;
    if(!nearTap||document.hidden)stop();
    let changed=sash.update(dt,x,z);
    if(lift!==Number(lidOpen)){
@@ -277,7 +290,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
    const fridgeVisible=visible(freezerPose[12],.68*coldScale,freezerPose[14],.82*coldScale);
    const waterVisible=visible(seat[0],jugPose[13]*.5,seat[2],.755*tapScale);
    const chairsVisible=view.cull(chairBatch,visible,chairHeight/2,Math.hypot(chairHeight/2,chairRadius));
-   if(!shoesVisible&&!fridgeVisible&&!waterVisible&&!chairsVisible)return;
+   if(!shoesVisible&&!fridgeVisible&&!waterVisible&&!chairsVisible&&!cold?.held)return;
    view.begin(eye,yaw,pitch,lens,aspect,near,far,phase);
    contacts();
    if(chairsVisible)view.draw(stool,chairPose,null,0,chairBatch);
@@ -291,7 +304,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
      view.draw(freezer,lidPose,lid.part);
    }
    if(waterVisible){
-     view.draw(dispenser,tapPose,lever.rest);
+     view.draw(stool,stoolPose);view.draw(dispenser,tapPose,lever.rest);
      product(leverPose,tapPose,lever.rotate(.56*pressed));
      view.draw(dispenser,leverPose,lever.part);
      view.draw(bottle,jugPose,cap);
@@ -312,7 +325,7 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
      }
      view.draw(bottle,topPose,surface,3);
      view.faces(gl.BACK);view.draw(bottle,jugPose,volume,2);view.draw(bottle,jugPose,shell,1);
-     if(hasCup){
+     if(hasCup&&!cold){
        view.faces(gl.FRONT);view.draw(glass,glassPose,null,4);
        view.faces(gl.BACK);
        fillPose[5]=amount*.067*tapScale;
@@ -325,8 +338,18 @@ window.TAVUtilities=async function(gl,room,bind,obstacles,dirty,windowModel,desk
        view.draw(glass,glassPose,null,4);view.draw(rim,glassPose,null,8);
      }
    }
-   view.end();
+   cold?.draw(eye,yaw,pitch,lens,aspect,fridgeVisible,waterVisible);view.end();
  }
- return {draw,tick,sash,targets,stop,reset,assets,positions,chairs,seatHits,tapSpot,tapEye,instanced:view.instanced,
+ return {draw,tick,sash,targets,stop,reset,assets,updateSeats,
+   parts:{view,mat,tapScale,glassPose,nozzle,glass,rim,fill,flowPose,stream,freezerPose,coldScale,tapPose,stoolPose,chairPose,chairBatch,lid,lever},
+   link(api){
+    const i=obstacles.indexOf(dockBounds);
+    if(api&&i<0)obstacles.push(dockBounds);
+    if(!api&&i>=0)obstacles.splice(i,1);
+    cold=api;
+   },
+   lid(){lidOpen=!lidOpen;TAVAudio.play('lid');dirty()},
+   pour(){nearTap=true;waterAction()},
+   water(value,held){amount=value;hasCup=held;dirty()},positions,chairs,seatHits,tapSpot,tapEye,instanced:view.instanced,
    get state(){return {lift,lidOpen,hasCup,amount,pouring,pressed,audio:!!sound,window:sash.state};}};
 };

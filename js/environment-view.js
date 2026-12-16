@@ -37,6 +37,11 @@ window.TAVEnvironmentView=function(gl,room,bind){
    if(kind==2. && P.y>level)discard;
    vec3 n=N/max(.00001,length(N)),v=normalize(-P);
    vec3 l=normalize(vec3(.48,.8,.38));
+   if(kind>=10.){
+     vec3 albedo=kind==10.?vec3(.21,.4,.46):kind==11.?vec3(.04,.63,.52):kind==12.?vec3(.97,.42,.08):kind==13.?vec3(.10,.16,.21):vec3(.92,.94,.87);
+     vec3 color=albedo*(.65+.43*max(0.,dot(n,l)))+.21*pow(max(0.,dot(n,normalize(l+v))),44.);
+     gl_FragColor=vec4(color*sqrt(roomLight),1.);return;
+   }
    if(kind>0.){
      // Approximate transmission locally with two-sided Fresnel and absorption.
      float edge=pow(1.-clamp(abs(dot(v,n)),0.,1.),3.);
@@ -185,11 +190,22 @@ window.TAVEnvironmentView=function(gl,room,bind){
    }
    const asset={buffer:buffer(gl.ARRAY_BUFFER,new Float32Array(v)),ib:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx)),
      draws:[{world:identity,ranges:[{first:0,count:idx.length,material:mat}]}]};
-   return ()=>{
+   const render=()=>{
      glass(0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);
      draw(asset,identity,null,9);
      gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND);
    };
+   render.update=()=>{
+     for(let i=0;i<patches.length;i++){
+       const [x,z,w,d]=patches[i];
+       for(let j=0;j<4;j++){
+         const k=i*32+j*8;v[k]=x+w*v[k+3];v[k+2]=z+d*v[k+4];
+       }
+     }
+     const old=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+     gl.bindBuffer(gl.ARRAY_BUFFER,asset.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(v));gl.bindBuffer(gl.ARRAY_BUFFER,old);
+   };
+   return render;
  }
  function end(){
    gl.disable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.depthMask(true);gl.disable(gl.BLEND);

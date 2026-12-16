@@ -269,7 +269,9 @@ teacherWood(tdX,.72,tdZ-.30,1.25,.035,.10,'77503b');
 const remotePos=[.78,.829,-3.35];
 box(.30,.83,-3.29,.33,.016,.24,'d6d8d4');for(const a of [-1,1]){box(.30+a*.158,.846,-3.29,.015,.10,.24,'d8d9d5');box(.30,.846,-3.29+a*.112,.33,.10,.015,'d8d9d5');}
 // Simple teacher chair tucked behind desk.
+const teacherStart=data.length/8;
 box(.88,.43,-4.00,.43,.065,.40,'2d2f30');box(.88,.48,-4.18,.43,.46,.055,'333638');for(const a of [-1,1])for(const b of [-1,1])box(.88+a*.17,0,-4.00+b*.15,.035,.43,.035,'414445');
+const teacherEnd=data.length/8;
 // Local printer coordinates in metres, measured visually from the supplied photographs.
 function kingroonKP3S(cx,cz,scale){
  const meshStart=data.length;
@@ -695,7 +697,7 @@ const shaderPrecision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLO
 const vertex='precision highp float;attribute vec3 pos,col;attribute vec2 uv;varying mediump vec3 C;varying '+shaderPrecision+' vec2 T;varying '+shaderPrecision+' vec3 W;uniform '+shaderPrecision+' vec3 eye;uniform vec4 rot;uniform vec2 scale;uniform vec4 p0,p1,p2;uniform vec2 clipDepth;void main(){vec4 aPos=vec4(pos,1.0);highp vec3 worldPos=vec3(dot(p0,aPos),dot(p1,aPos),dot(p2,aPos));W=worldPos;highp vec3 p=worldPos-eye;float a=p.x*rot.x+p.z*rot.y,b=p.x*rot.y-p.z*rot.x;float depth=b*rot.z+p.y*rot.w;gl_Position=vec4(a*scale.x,(p.y*rot.z-b*rot.w)*scale.y,depth*clipDepth.x-clipDepth.y,depth);C=col;T=uv;}';
 const frag='precision '+shaderPrecision+' float;varying mediump vec3 C;varying '+shaderPrecision+' vec2 T;varying '+shaderPrecision+' vec3 W;uniform sampler2D tex;uniform float opacity;uniform float floorGloss;uniform '+shaderPrecision+' vec3 eye;void main(){vec4 sampleColor=texture2D(tex,T);if(sampleColor.a<.35)discard;vec3 rgb=sampleColor.rgb*C;if(floorGloss>.5 && W.z<5.0){vec2 refl=W.xz+(W.xz-eye.xz)*(3.17/max(eye.y,.1));float light=0.0;for(int i=0;i<3;i++){float zz=i==0?-3.4:(i==1?.1:3.7);for(int j=0;j<2;j++){float xx=j==0?-1.9:1.9;vec2 d=(refl-vec2(xx,zz))/vec2(.62,.45);light=max(light,exp(-dot(d,d)*1.4));}}rgb=mix(rgb,vec3(1.0),light*.65);}gl_FragColor=vec4(rgb,opacity);}';
 let program=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,frag]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error('Shader WebGL · '+gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Program WebGL · '+gl.getProgramInfoLog(program));gl.useProgram(program);const sceneBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);for(const [name,n,offset] of [['pos',3,0],['uv',2,12],['col',3,20]]){let i=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,offset)}
-const legacyProgram=program,uniform=n=>gl.getUniformLocation(program,n);let env=null,casting=false,opacity=uniform('opacity'),eye=uniform('eye'),rot=uniform('rot'),scale=uniform('scale'),floorGloss=uniform('floorGloss'),clipDepth=uniform('clipDepth');let x=0,z=6.55,yaw=0,pitch=-.08,jx=0,jy=0,dirty=true,old=0;
+const legacyProgram=program,uniform=n=>gl.getUniformLocation(program,n);let interaction=null,env=null,casting=false,opacity=uniform('opacity'),eye=uniform('eye'),rot=uniform('rot'),scale=uniform('scale'),floorGloss=uniform('floorGloss'),clipDepth=uniform('clipDepth');let x=0,z=6.55,yaw=0,pitch=-.08,jx=0,jy=0,dirty=true,old=0;
 let p0=uniform('p0'),p1=uniform('p1'),p2=uniform('p2');function identityPose(){gl.uniform4f(p0,1,0,0,0);gl.uniform4f(p1,0,1,0,0);gl.uniform4f(p2,0,0,1,0)}
 
 // V8 Kingroon KP3S: exact source GLB geometry, original animation channels baked to 60 Hz.
@@ -738,6 +740,13 @@ function drawSolid(){let cursor=desks[desks.length-1].first+desks[desks.length-1
    if(!casting)gl.drawArrays(gl.TRIANGLES,insideStart,legacyLights-insideStart);
    gl.drawArrays(gl.TRIANGLES,facadeStart,desks[0].first-facadeStart);
  }
+ if(interaction){
+  gl.drawArrays(gl.TRIANGLES,cursor,teacherStart-cursor);
+  const p=interaction.teacher;
+  gl.uniform4f(p0,1,0,0,p[0]-.88);gl.uniform4f(p2,0,0,1,p[2]+4);
+  gl.drawArrays(gl.TRIANGLES,teacherStart,teacherEnd-teacherStart);
+  identityPose();cursor=teacherEnd;
+ }
  for(const g of rigidGroups){const first=g.start/8;if(first>cursor)gl.drawArrays(gl.TRIANGLES,cursor,first-cursor);rigidPose(g);gl.drawArrays(gl.TRIANGLES,first,g.base.length/8);identityPose();cursor=first+g.base.length/8;}if(solidVertices>cursor)gl.drawArrays(gl.TRIANGLES,cursor,solidVertices-cursor);}
 // V12: one shared indexed GPU model per asset, fixed detail at all distances.
 const workstationModels={};let workstationsReady=false;
@@ -746,7 +755,9 @@ async function loadWorkstations(){
  let completed=0;
  for(const [key,file] of Object.entries(defs)){
   window.TAVExperience.progress('Memuat model '+file+' · '+completed+'/27',Math.max(.07,completed/27));
-  workstationModels[key]=await TAVModels.load(gl,'./assets/models/'+file);
+  const namedGroups=key==='kimplast'?['Drawer1','Drawer2','Drawer3']:key==='kenmaster'?
+    Array.from({length:50},(_,i)=>'Drawer_u'+Math.floor(i/25)+'_r'+(Math.floor(i/5)%5)+'_c'+i%5):undefined;
+  workstationModels[key]=await TAVModels.load(gl,'./assets/models/'+file,{namedGroups,batchClosed:!!namedGroups});
   completed++;
  }
  for(const [key,file,opts] of [['door','door.glb',{hinges:true,glass:true,doorDecals:true}],['window','window.glb',{glass:true,namedGroups:['Static_handle','Static_glass','Static_alu','Static_gasket','Static_edge']}],['dell','dell.glb',{}],['mug','mug.glb',{}],['remote','remote.glb',{namedGroups:['Remote_LCD_Texture']}],['gree','gree.glb',{namedGroups:['DisplayTemp','LouverBlade']}],['ventilation','ventilation.glb',{glass:true}]]){
@@ -781,6 +792,12 @@ function drawDesks(){
   place('keyboard',x-s*.235,.83,monitorZ,theta,1.20);
   place('mouse',x-s*.245,.83,monitorZ+s*.345,theta,1.25);
   // Widths from exact source bounds: .16 m and .3014 m; 45% enlargement.
+  if(interaction&&env){
+   const ctx={p0,p1,p2,bind:setSceneAttrib,opacity,gfx:env.gfx,hover:interaction.hover};
+   interaction.drawers.draw(d,'kimplast',ctx);
+   interaction.drawers.draw(d,'kenmaster',ctx);
+   continue;
+  }
   const drawerScale=1.45,edge=.115;
   const slimWidth=.16*drawerScale,wideWidth=.3014*drawerScale;
   // Face fronts aligned, side panels touch within 1 mm.
@@ -795,6 +812,9 @@ function drawDesks(){
   place('mouse',.69,.829,-3.71,Math.PI,1.25);
   place('mug',.61,.8285,-3.21,0,1.12);
   if(!remoteOpen)place('remote',...remotePos,0,1.10);
+ }
+ if(interaction&&env&&!casting){
+  identityPose();gl.uniform1f(opacity,1);interaction.lcd.draw(env.gfx,visibleDesk,labTexture);
  }
  if(visibleDesk(ventPosition[0],2.35,ventPosition[2],1.18))place('ventilation',...ventPosition,0,2.10/2.04,.43/.40,.72);
  // One continuous new wood bench, exactly the original 2.45 x .79 m footprint.
@@ -889,13 +909,19 @@ function tapScene(e){if(elActive||computers.active||serviceClose||printing?.acti
    env?.ui.targets(add,x,z);
    printing?.shelfTargets(add);utilities.targets(add);
    if(!elEnter.hidden)add([bench.x,1.05,bench.z],.52,openElectronics,48);
- }if(nearRemote()&&elEnter.hidden)add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>startRobot(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();}
+ }if(nearRemote()&&elEnter.hidden)add([remotePos[0],remotePos[1]+.017,remotePos[2]],.085,openRemote,24);if(doorNearby())for(const side of [-1,1])add(doorPoint(doorLeaves[1],.098,1.123,side*.063),.12,toggleDoor,24);if(!inspecting||(printerClose&&!enderClose))add(kpModel.lcd,.055,startKingroon,22);if(!inspecting||enderClose)add(knobWorld,.025,()=>{if(printing?.jobs.busy(0)){printing.open(0);return;}if(printerStart===null&&!printerQueued){printerQueued=true;info.textContent='Demo Creality · 12 detik';dirty=true}},14);if(!printerClose||!inspecting)for(const r of robots)add([r.x,.10,r.z],.20,()=>startRobot(r),20);candidates.sort((a,b)=>a.depth-b.depth);if(candidates.length)candidates[0].fn();
+ else if(interaction&&inspecting&&printerClose){
+  const p=projected(enderClose?[-.90,1.20,-4.46]:[-1.93,1.21,-4.46]);
+  const half=p&&.35*viewLens*canvas.clientHeight/(2*p[2]);
+  if(p&&Math.abs(px-p[0])<half&&Math.abs(py-p[1])<half*1.14)printing.open(enderClose?0:1);
+ }
+}
 
 function serviceNearby(){
  return !printing?.collection.held&&!printing?.active&&!inspecting&&!remoteOpen&&Math.hypot(x+.65,z+3.46)<1.79&&x<-.06&&z> -3.95&&pitch<.35;
 }
-function enterService(quick){
- if(!serviceNearby())return;
+function enterService(quick,direct=false){
+ if(!direct&&!serviceNearby())return;
  inspecting=serviceClose=true;
  printerClose=enderClose=false;
  kpButton.hidden=true;
@@ -979,7 +1005,7 @@ let elAttempt=0,elSheet;
 async function loadElectronics(){
  if(elLoading||electronics)return;
  elLoading=true;elError='';showElectronics();
- const suffix='?v=27p1&attempt='+(++elAttempt);
+ const suffix='?v=28p1&attempt='+(++elAttempt);
  let timer;
  try{
    elSheet?.remove();
@@ -1006,6 +1032,12 @@ function drawElectronics(glass){
 spot.onchange=()=>{
  if(elActive)closeElectronics();
  if(computers?.active||robotics?.active||printing?.active){spot.selectedIndex=0;return;}
+ if(interaction){
+  if(interaction.choose(spot.value)){spot.selectedIndex=0;exitInspection();if(remoteOpen)document.querySelector('#remoteClose').click();return}
+  if(spot.value==='teacher-seat'){
+   exitInspection();[x,z,yaw,pitch]=[2.10,-3.76,-1.16,-.635];spot.selectedIndex=0;dirty=true;return;
+  }
+ }
  if(env?.ui.has(spot.value)){
    const k=spot.value;spot.selectedIndex=0;
    if(remoteOpen)document.querySelector('#remoteClose').click();
@@ -1072,17 +1104,23 @@ document.querySelector('#inspectExit').onclick=()=>{
  const back=serviceClose?service.spot:spots[printerClose?2:1];
  exitInspection();[x,z,yaw,pitch]=back;dirty=true;
 };
-const keys=new Set();onkeydown=e=>{if(env?.ui.active)return;if(elActive){if(e.key==='Escape'&&!e.defaultPrevented)closeElectronics();return;}if(remoteOpen&&e.key==='Escape'){document.querySelector('#remoteClose').click();return;}if(robotics?.active)return;if(computers?.active){if(e.key==="Escape")computers.leave();return;}if(printing?.active){if(e.key==='Escape'&&!e.repeat){e.preventDefault();printing.back();}return;}if(serviceClose){if(e.key==='Escape')play.escape();return;}if(e.key.toLowerCase()==='e'&&!e.repeat&&doorNearby()){toggleDoor();return;}if(document.activeElement===spot&&e.key.startsWith('Arrow'))return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{clearMotion();if(elActive&&document.activeElement?.type!=='file')closeElectronics()};let look=null,tapDown=null;
-canvas.onpointerdown=e=>{if(elActive||computers?.active||robotics?.active||serviceClose||printing?.active)return;if(look)return;look=[e.pointerId,e.clientX,e.clientY];tapDown=[e.clientX,e.clientY,performance.now()];canvas.setPointerCapture(e.pointerId)};
+const keys=new Set();onkeydown=e=>{if(env?.ui.active)return;if(elActive){if(e.key==='Escape'&&!e.defaultPrevented)closeElectronics();return;}if(remoteOpen&&e.key==='Escape'){document.querySelector('#remoteClose').click();return;}if(robotics?.active)return;if(computers?.active){if(e.key==="Escape")computers.leave();return;}if(printing?.active){if(e.key==='Escape'&&!e.repeat){e.preventDefault();printing.back();}return;}if(serviceClose){if(e.key==='Escape')play.escape();return;}if(interaction&&!e.repeat&&!e.target.matches?.('select,input,textarea,button')){
+ if(e.key==='Escape'&&interaction.occupied){interaction.leave();return}
+ if((e.key.toLowerCase()==='e'||e.key==='Enter')&&interaction.use())return;
+}
+if(e.key==='Escape'&&interaction?.occupied){interaction.leave();return}
+if(e.key==='Escape'&&inspecting){document.getElementById('inspectExit').click();return}
+if(!interaction&&e.key.toLowerCase()==='e'&&!e.repeat&&doorNearby()){toggleDoor();return;}if(document.activeElement===spot&&e.key.startsWith('Arrow'))return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{clearMotion();if(elActive&&document.activeElement?.type!=='file')closeElectronics()};let look=null,tapDown=null;
+canvas.onpointerdown=e=>{if(interaction&&!inspecting&&!remoteOpen)return;if(elActive||computers?.active||robotics?.active||serviceClose||printing?.active)return;if(look)return;look=[e.pointerId,e.clientX,e.clientY];tapDown=[e.clientX,e.clientY,performance.now()];canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(serviceClose)return;if(look&&look[0]===e.pointerId){yaw+=(e.clientX-look[1])*.005;pitch=Math.max(-1.3,Math.min(1.2,pitch-(e.clientY-look[2])*.005));look=[e.pointerId,e.clientX,e.clientY];dirty=true}};
 function endLook(e){if(serviceClose)return;if(look&&look[0]===e.pointerId){if(e.type==='pointerup'&&tapDown&&performance.now()-tapDown[2]<500&&Math.hypot(e.clientX-tapDown[0],e.clientY-tapDown[1])<9)tapScene(e);look=null;tapDown=null}}canvas.onpointerup=endLook;canvas.onpointercancel=endLook;canvas.onlostpointercapture=endLook;
 function joy(e){let r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,k=Math.max(32,Math.hypot(a,b));jx=a/k;jy=-b/k;nub.style.transform='translate('+jx*32+'px,'+(-jy*32)+'px)'}
-let joyId=null;pad.onpointerdown=e=>{if(elActive||computers?.active||serviceClose||printing?.active||robotics?.active||joyId!==null)return;joyId=e.pointerId;pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermove=e=>{if(e.pointerId===joyId)joy(e)};
+let joyId=null;pad.onpointerdown=e=>{if(interaction?.occupied||env?.ui.active||elActive||computers?.active||serviceClose||printing?.active||robotics?.active||joyId!==null)return;joyId=e.pointerId;pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermove=e=>{if(e.pointerId===joyId)joy(e)};
 function endJoy(e){if(e.pointerId!==joyId)return;joyId=null;jx=jy=0;nub.style.transform='none'}pad.onpointerup=endJoy;pad.onpointercancel=endJoy;pad.onlostpointercapture=endJoy;
 function free(a,b){
  // If a drawer opens beside the player, always permit walking back into the aisle.
  if(electronics?.drawerHit(a,b)&&!(a<x&&electronics.drawerHit(x,z)))return false;
- return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!env?.hit(a,b)&&!utilities?.sash.hit(a,b)&&!utilities?.seatHits(a,b)&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
+ return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!interaction?.blocked(a,b)&&!env?.hit(a,b)&&!utilities?.sash.hit(a,b)&&!utilities?.seatHits(a,b)&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
  // Local bed coordinates measured on the visible top faces in the V21 runtime.
  // Track the very same interpolated transform used by each printer draw call.
  const anchors=[
@@ -1132,6 +1170,7 @@ function free(a,b){
  function draw(t){
    try{frame(t)}
    catch(e){
+     if(interaction){interactionFail(e);requestAnimationFrame(draw);return}
      if(!env)throw e;
      environmentFail(e);requestAnimationFrame(draw);
    }
@@ -1144,6 +1183,7 @@ function free(a,b){
    const {s,fx}=env.state;
    if(s.autoTime||fx.rpm>1||fx.rain>.003||fx.button||s.autoWeather||env.ui.active||z>4||yaw>1.6||yaw< -1.6||t-lastEnvironmentFrame>175)dirty=true;
  }
+ interaction?.tick(t);
  if(!envBusy&&printing?.mode!=='display'&&!elActive)updateClock();
  let dt=Math.min(.05,(t-old)/1000);old=t;if(play.tick(t,serviceClose))dirty=true;updatePrinter(t);updateKingroon(t);
  if(printing){
@@ -1155,16 +1195,16 @@ function free(a,b){
    }
  }
  if(robotics)robotStep(t);else updateRobots(dt);
- updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(elActive||serviceClose||printing?.active||computers.active||robotics?.active)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,window.TAVExperience.quality==='hd'?2.5:1.12,Math.sqrt((window.TAVExperience.quality==='hd'?2073600:620000)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
+ updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');if(interaction?.occupied||env?.ui.active||elActive||serviceClose||printing?.active||computers.active||robotics?.active)f=a=turn=0;if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),cap=TAVModels.budget?.(gl)||{edge:4096,pixels:2073600},ratio=Math.min(cap.edge/Math.max(cw,ch),devicePixelRatio||1,window.TAVExperience.quality==='hd'?3:1.12,Math.sqrt((window.TAVExperience.quality==='hd'?cap.pixels:620000)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
  if(utilityView&&(a||f||inspecting||serviceClose||remoteOpen||printing?.active))utilityView='';
- const available=!env?.ui.active&&!elActive&&!robotics?.active&&!inspecting&&!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held;
+ const available=!interaction?.occupied&&!env?.ui.active&&!elActive&&!robotics?.active&&!inspecting&&!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held;
  const atBench=available&&!computers.active&&x>1.65&&x<3.2&&Math.abs(z-bench.z)<.91;
  if(elEnter.hidden===atBench)elEnter.hidden=!atBench;
  if(atBench&&info.textContent.startsWith('Pilih Duduk'))info.textContent='Electronics Lab · Ketuk meja untuk mulai';
  if(!atBench&&!elActive&&info.textContent.startsWith('Electronics Lab ·'))info.textContent='Pilih objek · Geser untuk memutar kamera';
  if(electronics)try{if(electronics.tick(dt,t,elActive))dirty=true;}catch(e){elFailure(e);}
  computers.nearby(x,z,available&&!atBench);
- if(utilities.tick(Math.max(0,Math.min(.1,(t-utilityTime)*.001)),x,z,yaw,available&&!computers.active))dirty=true;
+ if(utilities.tick(Math.max(0,Math.min(interaction?.occupied ? .45 : .1,(t-utilityTime)*.001)),x,z,yaw,available&&!computers.active))dirty=true;
  utilityTime=t;
  // Keep jobs and original robot demos running under the opaque desktop.
  if(computers.active){computers.tick(t);requestAnimationFrame(draw);return;}
@@ -1177,7 +1217,7 @@ function free(a,b){
  if(hideService&&!serviceClose&&info.textContent.startsWith('Pilih Duduk / Mulai servis'))info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse untuk melihat';
  if(serviceOpen.hidden!==hideService)serviceOpen.hidden=quickLook.hidden=hideService;
  const robotCamera=robotics?.active?robotics.camera:null;
- const oldYaw=yaw,oldPitch=pitch,focus=env?.ui.camera||(elActive&&electronics?.camera)||robotCamera||printing?.camera;
+ const oldYaw=yaw,oldPitch=pitch,focus=env?.ui.camera||(elActive&&electronics?.camera)||robotCamera||printing?.camera||interaction?.camera;
  let serviceView;
  if(focus){
   viewEye=focus.eye;yaw=focus.yaw;pitch=focus.pitch;gl.uniform3f(eye,...viewEye);
@@ -1191,15 +1231,16 @@ function free(a,b){
   if(printerClose)yaw=Math.max(-1.15,Math.min(1.15,yaw));
   const radius=(enderClose?1.58:printerClose?.94:.225*activeRobot.size)*Math.max(1,h/w*.84);
   viewEye=[(enderClose?-.9:printerClose?-1.88:activeRobot.x)-radius*Math.sin(yaw)*Math.cos(pitch),(printerClose?1.25:.0242+.0238*activeRobot.size)-radius*Math.sin(pitch),(printerClose?-4.49:activeRobot.z)+radius*Math.cos(yaw)*Math.cos(pitch)];gl.uniform3f(eye,...viewEye);
- }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
+ }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;interaction?.record(viewEye,yaw,pitch,lens);gl.uniform2f(scale,lens*h/w,lens);const near=focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14,far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
  const tableOnly=serviceClose&&TAVCamera.tabletopOnly();
  if(env&&!tableOnly){
+   interaction?.lcd.update(t,viewEye,visibleDesk);
    try{
-     const key=[doorAmount,utilities.sash.amount,printerFrame,kpFrame,electronics?.shadowKey,...robots.flatMap(r=>[r.x,r.z,r.heading])].join(':');
+     const key=[interaction?.stamp,doorAmount,utilities.sash.amount,printerFrame,kpFrame,electronics?.shadowKey,...robots.flatMap(r=>[r.x,r.z,r.heading])].join(':');
      identityPose();gl.bindTexture(gl.TEXTURE_2D,labTexture);
      env.gfx.begin(key,()=>{
        casting=true;
-       try{setSceneAttrib(sceneBuffer);drawSolid();drawKingroon();drawDesks();drawEntrance(false);env.draw(false,true)}
+       try{setSceneAttrib(sceneBuffer);drawSolid();drawKingroon();drawDesks();drawEntrance(false);env.draw(false,true);gl.bindTexture(gl.TEXTURE_2D,labTexture);interaction?.cast([p0,p1,p2])}
        finally{casting=false;identityPose();setSceneAttrib(sceneBuffer)}
      },env.yardVisible()||visibleDesk(0,2,6,4));
      setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
@@ -1305,7 +1346,7 @@ function uploadRobot(r){
 function robotStep(t){
  try{
    const inspect=inspecting&&!printerClose&&!serviceClose?activeRobot:null;
-   const allowed=!elActive&&!serviceClose&&!remoteOpen&&!computers.active&&!printing?.active&&!printing?.collection.held&&(!inspecting||inspect!==null);
+   const allowed=!interaction?.occupied&&!elActive&&!serviceClose&&!remoteOpen&&!computers.active&&!printing?.active&&!printing?.collection.held&&(!inspecting||inspect!==null);
    if(robotics.tick(t,x,z,allowed&&!env?.ui.active,inspect,viewEye,canvas.clientWidth/Math.max(1,canvas.clientHeight)))dirty=true;
    if(!computers.active&&!printing?.flat())for(const r of robots)if(r.poseDirty){uploadRobot(r);dirty=true;}
  }catch(error){robotFailure(error);}
@@ -1387,6 +1428,7 @@ let lastEnvironmentFrame=0,envBusy=false,envAttempt=0,envSheet;
 const envLoad=document.createElement('button');envLoad.id='envLoad';envLoad.hidden=true;
 envLoad.onclick=loadEnvironment;actions.append(envLoad);
 function environmentFail(error){
+ if(interaction){interaction.dispose();interaction=null}
  console.warn('V27',error);const old=env;env=null;computers.attachEnvironment(null);
  if(old){
    casting=false;try{old.dispose()}catch{}
@@ -1395,13 +1437,13 @@ function environmentFail(error){
    selectProgram(legacyProgram);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
  }
  envLoad.title=String(error.message||error);
- envLoad.textContent='V26 aktif · Coba lagi V27';
+ envLoad.textContent='Coba lagi V27 · '+envLoad.title.replace(location.origin,'').slice(0,145);
  envLoad.hidden=false;envLoad.disabled=false;dirty=true;
 }
 async function loadEnvironment(){
  if(env||envBusy||TAVBoot.error)return;
  envBusy=true;envLoad.hidden=false;envLoad.disabled=true;envLoad.textContent='Memuat lingkungan V27…';
- let timer;const control=new AbortController(),suffix='?v=27p1'+(envAttempt++?'&retry='+Date.now():'');
+ let timer;const control=new AbortController(),suffix='?v=28p1'+(envAttempt++?'&retry='+Date.now():'');
  try{
    envSheet?.remove();envSheet=document.createElement('link');envSheet.rel='stylesheet';
    const style=new Promise((resolve,reject)=>{
@@ -1418,11 +1460,57 @@ async function loadEnvironment(){
    env=await Promise.race([init(),new Promise((_,reject)=>timer=setTimeout(()=>{control.abort();reject(Error('Waktu muat V27 habis'))},55000))]);
    selectProgram(env.gfx.program);computers.attachEnvironment(env.state);
    if(env.hit(x,z))z=6.49;
-   envLoad.hidden=true;dirty=true;
+   envLoad.hidden=true;envLoad.title='';dirty=true;loadInteraction();
  }catch(e){environmentFail(e)}
  finally{clearTimeout(timer);envBusy=false}
 }
-addEventListener('pagehide',e=>{if(!e.persisted)env?.dispose()});
+let versionSheet,busy28=false,attempt28=0;
+const retry28=document.createElement('button');retry28.id='interactionRetry';retry28.hidden=true;
+retry28.onclick=loadInteraction;actions.append(retry28);
+function interactionFail(e){
+ console.warn('V28',e);const old=interaction;interaction=null;
+ if(old)try{old.dispose()}catch{}
+ const msg=String(e.message||e).replace(location.origin,'');
+ retry28.hidden=false;retry28.textContent='Coba lagi V28 · '+msg.slice(0,156);retry28.title=msg;
+ gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);dirty=true;
+}
+async function loadInteraction(){
+ if(!env||busy28||interaction||TAVBoot.error)return;
+ busy28=true;retry28.hidden=true;let timer;
+ const owner=env,suffix='?v=28p1'+(attempt28++?'&retry='+Date.now():'');
+ try{
+  const style=new Promise((resolve,reject)=>{
+   versionSheet?.remove();const sheet=versionSheet=document.createElement('link');
+   sheet.rel='stylesheet';sheet.onload=resolve;sheet.onerror=()=>reject(Error('css/interaction.css'));
+   sheet.href='./css/interaction.css'+suffix;document.head.append(sheet);
+  });
+  const [api]=await Promise.race([Promise.all([import('./interaction-world.js'+suffix),style]),
+    new Promise((resolve,reject)=>timer=setTimeout(()=>reject(Error('js/interaction-world.js · waktu habis')),45000))]);
+  if(owner!==env||gl.isContextLost())return;
+  for(const [file,ok] of Object.entries({
+    'interaction-world':api.create,'tav-pc':computers.preview,'environment-utilities':utilities.parts,
+    'models':TAVModels.budget,'environment-view':utilities.parts?.view?.contacts,
+    'environment-render':env.gfx.u.shadowStep,'electronics':!electronics||electronics.targets
+   }))if(!ok)throw Error('Versi tidak cocok · js/'+file+'.js?v=28p1');
+  retry28.title=retry28.textContent="";interaction=api.create({
+   gl,canvas,desks,bench,util:utilities,env,pc:computers,printer:printing,robots,obstacles,models:workstationModels,
+   clear:clearMotion,dirty:()=>dirty=true,player:()=>[x,z],visible:visibleDesk,bind:setSceneAttrib,
+   current:()=>({eye:viewEye,yaw,pitch,lens:viewLens}),
+   available:()=>!document.hidden&&TAVExperience.canPlay()&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing.active&&!env.ui.active,
+   turn(a,b){yaw+=a;pitch=Math.max(-1.3,Math.min(1.2,pitch+b));dirty=true},
+   benchAPI:()=>electronics,electronics(i){openElectronics();if(elActive)electronics?.focusTool(i)},
+   service:quick=>enterService(quick,true),remote:openRemote,robot:startRobot,print:i=>printing.open(i),
+   doors(box){
+    for(const d of doorLeaves)box(d.name,doorPoint(d,d.px+d.center,1.275,0),[.403,1.275,.05],toggleDoor,2.24,d.sign*1.45*doorAmount);
+   }
+  });
+  dirty=true;
+ }catch(e){interactionFail(e)}
+ finally{clearTimeout(timer);busy28=false}
+}
+addEventListener('pagehide',e=>{if(!e.persisted){interaction?.dispose();env?.dispose()}});
+
 
 TAVExperience.progress('Tekstur assets/textures/lab.png',.06);
 atlas.onload=async()=>{try{

@@ -9,6 +9,40 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
  const sit=dock.firstChild,label=screen.querySelector('strong'),wait=screen.querySelector('aside'),retry=wait.lastChild;
  const stations=desks.map(d=>({x:d.x-d.s*.72,z:d.monitorZ,name:'PC '+String(d.id).padStart(2,'0')}));
  stations.push({x:teacher[0],z:teacher[1],name:'PC Guru',teacher:true});
+ let mains=true,immersive=false;
+ for(const [i,s] of stations.entries()){
+  s.id=s.teacher?'guru':'pc'+desks[i].id;s.power=true;s.revision=0;
+ }
+ const get=id=>stations.find(s=>s.id===id);
+ function full(id){
+   const s=get(id);if(!mains||!s?.power||current)return;
+   nearest=s;enter();
+ }
+ function toggle(id){
+   const s=get(id);if(!s||!mains||current)return;
+   const api=s.ready?s.frame.contentWindow.TAVDesktop:null;
+   s.power=api?api.viewModel().power==='off':!s.power;
+   if(api){if(s.power)api.boot();else api.power('off')}
+   s.revision++;
+ }
+ function preview(id){
+   const s=get(id);
+   if(!s||!mains||!s.power)return null;
+   const data=s.ready?s.frame.contentWindow.TAVDesktop?.viewModel?.():null;
+   if(data?.power==='off'){s.power=false;return null}
+   if(data?.app==='robot')data.robot=robot?.data();
+   if(data?.app==='slicer')data.jobs=printers.list();
+   if(data?.app==='environment')data.env=environment?.snapshot('');
+   return data||{power:s.frame?'boot':'ready',app:null,title:s.name,lines:[],windows:[]};
+ }
+ function seat(id){
+   const s=get(id);
+   if(s&&s.power&&mains&&!s.frame)mount(s);
+ }
+ function supply(on){
+   if(!on&&current)leave();
+   mains=on;
+ }
  let robot=null,channel=null,sequence=0;
  let nearest=null,current=null,visit=0,lastSync=0;
  function nearby(x,z,available){
@@ -58,14 +92,14 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
      try{
        const desktop=frame.contentWindow.TAVDesktop;
        if(desktop?.release!==24||desktop.robotBuild!=="25p1")return fail();
-       desktop.boot();clearTimeout(timer);seat.ready=true;seat.failed=false;show(seat);
+       if(immersive&&!desktop.viewModel)return fail();if(seat.power)desktop.boot();clearTimeout(timer);seat.ready=true;seat.failed=false;show(seat);
      }catch(e){console.warn('TAV OS',e);fail();}
    });
-   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=27p1';
+   frame.src='./os/TAV-OS-Desktop-Engine-V1.html?v=28p1&pc='+seat.id;
    screen.append(frame);
  }
  function enter(){
-   if(!nearest||current)return;
+   if(!nearest||current||!mains)return;
    lock();try{TAVAudio.unlock();}catch{}visit++;
    current=nearest;dock.hidden=true;screen.hidden=false;
    label.textContent=current.name+'   /   TAV OS';
@@ -76,14 +110,15 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
    if(!current)return;
    disconnect();tell(current,'tav:sleep',{});
    current.frame.hidden=true;
-   current=null;visit++;screen.hidden=true;lock();window.focus();
+   current=null;visit++;screen.hidden=true;lock();window.focus();document.dispatchEvent(new Event("tavseatreturn"));
  }
  sit.onclick=enter;
  screen.querySelector('#pcStand').onclick=leave;
  retry.onclick=()=>{if(current?.failed){current.frame.remove();mount(current);show(current);}};
  window.addEventListener('message',async e=>{
    const seat=current,m=e.data,token=visit;
-   if(!seat?.ready||e.origin!==location.origin||e.source!==seat.frame.contentWindow||m?.visit!==token)return;
+   if(!mains||document.hidden||!seat?.ready||seat.frame.hidden||e.origin!==location.origin||e.source!==seat.frame.contentWindow||m?.visit!==token)return;
+   if(m.type==='tav:back'&&m.seat===seat.name){leave();return}
    if(m.type==='TAV_ENV_MOUNT'||m.type==='TAV_ENV_COMMAND'||m.type==='TAV_ENV_PREF'){
      if(m.version!==1||m.seat!==seat.name||seat.frame.hidden||document.hidden)return;
      if(m.type==='TAV_ENV_PREF'){
@@ -164,6 +199,6 @@ window.TAVComputers=function(desks,teacher,lock,display,printers,electronics){
      lastSync=t;tell(current,'tav:queue',{jobs:printers.list()});
    }
  }
- return {attachEnvironment(api){environment=api},nearby,leave,tick,attachRobots,get active(){return !!current;}};
+ return {full,seat,toggle,preview,supply,interactive(on){immersive=on;screen.querySelector('#pcStand').textContent=on?'Kembali ke kursi':'Berdiri';if(!on)supply(true)},attachEnvironment(api){environment=api},nearby,leave,tick,attachRobots,get active(){return !!current;}};
 };
 window.TAVComputers.v24=true;

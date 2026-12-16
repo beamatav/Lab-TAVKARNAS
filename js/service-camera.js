@@ -65,7 +65,7 @@ window.TAVCamera=(()=>{
      // Turn about a fixed seated eye rather than orbiting the workbench.
      breath+=dt;
      const rise=reduceMotion.matches?0:Math.sin(breath*1.38)*.00125;
-     aim[0]=X-.06;aim[1]=1.275+rise;aim[2]=Z+.626;lens=1.515;
+     const seat=window.TAVCamera.seat;aim[0]=seat?.[0]??X-.06;aim[1]=1.275+rise;aim[2]=seat?.[2]??Z+.626;lens=1.515;
    }else if(mode===5){
      for(let i=0;i<3;i++)aim[i]=saved.eye[i];
      heading=saved.yaw;tilt=saved.pitch;lens=1.35;
