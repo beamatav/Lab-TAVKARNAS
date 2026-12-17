@@ -1,5 +1,5 @@
 // One hand, one persistent ID per item. No inventory is implied by the POV.
-export function storage({gl,util,bag,printer,hint,enter,mode,dirty}){
+export function storage({gl,util,bag,printer,hint,enter,mode,dirty,hero}){
  const {translate}=TAVService;
  const {view,mat,tapScale,glassPose,nozzle,glass,rim,fill,flowPose,stream,freezerPose:f,coldScale:k,tapPose:t}=util.parts;
  const key='tav.v28.cold',stock=['cup','mint','citrus'],labels=['Gelas','Botol mint','Botol jeruk'];
@@ -37,20 +37,28 @@ export function storage({gl,util,bag,printer,hint,enter,mode,dirty}){
   enter('freezer',[f[12]+.735,1.941,f[14]+.09],[f[12],1.048,f[14]+.064],1.55);
   hint('Ketuk tutup, botol, atau tempat kosong');
  }
- function hand(i){
+ function reach(fn,after){
+  const h=hero();if(h?.ready)h.reach(fn,'cup',after);
+  else{fn();after?.()}
+ }
+ function hand(i,after){
   if(i<0)return;
   if(bag.id||printer.collection.held)return hint('Letakkan benda yang sedang dibawa dahulu');
-  items[i]='hand';bag.id=stock[i];util.water(util.state.amount,i===0);
+  reach(()=>{
+   items[i]='hand';bag.id=stock[i];util.water(util.state.amount,i===0);
   TAVAudio.play('pick');hint(labels[i]+(i===0?' · Ketuk tuas hijau atau minum saat dibawa':' · Ketuk dudukan kosong'));
-  persist();dirty();
+   persist();dirty();
+  },after);
  }
  function put(site){
   const i=stock.indexOf(bag.id);
   if(i<0)return hint(bag.id||printer.collection.held?'Benda ini tidak cocok':'Ambil gelas atau botol lebih dahulu');
   if(items.includes(site))return hint('Tempat terisi');
   if(!sites.includes(site)&&site!==pockets[i])return hint('Pilih dudukan semula');
-  stop();items[i]=site;bag.id=null;util.water(util.state.amount,false);
+  stop();reach(()=>{
+   items[i]=site;bag.id=null;util.water(util.state.amount,false);
   hint(labels[i]+' diletakkan');TAVAudio.play('place');persist();dirty();
+  });
  }
  function sip(){
   if(drink>0)return;
@@ -66,6 +74,8 @@ export function storage({gl,util,bag,printer,hint,enter,mode,dirty}){
  }
  const held=(eye,yaw,pitch,lens,aspect)=>{
   const m=Math.sin(drink/.6*Math.PI),f=.45-.17*m;
+  const socket=mode()==='walk'&&hero()?.hold('cup',m);
+  if(socket)return socket;
   const u=(.49-.43*m)*aspect/lens*f,v=(-.58+.48*m)*f/lens;
   const z=f*Math.cos(pitch)-v*Math.sin(pitch);
   return [eye[0]+Math.cos(yaw)*u+Math.sin(yaw)*z,eye[1]+Math.sin(pitch)*f+v*Math.cos(pitch)-.047,eye[2]+Math.sin(yaw)*u-Math.cos(yaw)*z];
@@ -81,7 +91,7 @@ export function storage({gl,util,bag,printer,hint,enter,mode,dirty}){
    const [x,y,z]=docks[0];
    if(items[0]==='tray'||water&&items[0]==='hand')
     box('cup',[x,y+.054,z],[.036,.056,.036],()=>{
-     if(items[0]==='tray'){hand(0);if(!water&&items[0]==='hand')zoom()}
+     if(items[0]==='tray'){hand(0,()=>{if(!water&&items[0]==='hand')zoom()})}
      else put('tray');
     },1.97,0,4);
    else box('tray',[x,y,z],[.046,.025,.053],()=>put('tray'),1.95);

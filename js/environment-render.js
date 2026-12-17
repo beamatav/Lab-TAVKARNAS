@@ -238,6 +238,7 @@ export function renderer(gl,room,state,bind,atlas){
  }
  gl.bindBuffer(gl.ARRAY_BUFFER,fxBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,old);
  let map,stamp='',hd=false,wasHD=null,previousDepth=null;
+ const light={};
  const stats={shadow:'Kontak',maps:0,rain:0,triangles:0,frames:0};
  function mat(rgb=[0,0,0],screen=false,wet=false,wind=0){
    gl.uniform3fv(u.glow,rgb);gl.uniform1i(u.screen,screen);gl.uniform1i(u.wetSurface,wet);gl.uniform1f(u.wind,wind);
@@ -273,6 +274,8 @@ export function renderer(gl,room,state,bind,atlas){
    gl.uniform1i(u.depthTex,4);gl.activeTexture(gl.TEXTURE4);previousDepth=gl.getParameter(gl.TEXTURE_BINDING_2D);
    gl.bindTexture(gl.TEXTURE_2D,atlas);gl.activeTexture(gl.TEXTURE0);
    gl.uniform1i(u.shadows,0);mat();
+   Object.assign(light,{slope:[sx,sz],base,zone,step:1/(map?.n||2048),shadows:!!map&&sun>.03,
+    sun:[sun*(.89+gold*.33),sun*(.84-gold*.31),sun*(.73-gold*.48)]});
    const next=[sx,sz,key,fx.tilt,fx.lift].join('/');
    if(map&&sun>.03&&next!==stamp){
      const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING),vp=gl.getParameter(gl.VIEWPORT),ib=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
@@ -314,6 +317,6 @@ export function renderer(gl,room,state,bind,atlas){
    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,previousDepth);gl.activeTexture(gl.TEXTURE0);
  }
  function dispose(){gl.deleteBuffer(fxBuffer);map?.dispose();gl.deleteProgram(program);TAVModels.ambient=null}
- return {program,u,mat,begin,rain,end,stats,dispose};
+ return {program,u,mat,begin,rain,end,stats,light,dispose};
 }
 

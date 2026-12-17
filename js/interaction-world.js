@@ -29,8 +29,8 @@ export function create(o){
  function mode(){return view?.mode||'walk'}
  let degraded=false;
  function leave(){
-  if(!view)return;
-  cold.stop();view=null;exit.hidden=true;note.hidden=true;
+  if(!view||o.hero()?.locked)return;
+  o.hero()?.stand();cold.stop();view=null;exit.hidden=true;note.hidden=true;
   delete body.dataset.pov;lcd.reset();clear();dirty();canvas.focus({preventScroll:true});
  }
  function enter(name,eye,aim,lens,id=name){
@@ -39,8 +39,13 @@ export function create(o){
   lcd.reset();exit.hidden=false;exit.textContent=['pc','electronics'].includes(name)?'Berdiri':'Kembali';
   body.dataset.pov=name;dirty();
  }
- function sit(s){
+ function sit(s,after){
   if(view||printer.collection.held)return;
+  const enter=()=>{openSeat(s);after?.()};
+  const hero=o.hero();
+  if(hero?.ready)hero.sit(s,enter);else enter();
+ }
+ function openSeat(s){
   if(s.id==='service'){o.service(false);return}
   const [x,,z]=s.p;
   if(s.id==='electronics'){
@@ -54,7 +59,7 @@ export function create(o){
  }
  const lcd=screens(gl,pc,st,o.bind,dirty);
  const drawers=organizers({...o,hint,enter,bag,pose:()=>view||{mode:'walk'}});
- const cold=storage({util,bag,printer,hint,enter,mode,dirty,gl});
+ const cold=storage({util,bag,printer,hint,enter,mode,dirty,gl,hero:o.hero});
  function home(s){return s.id==='guru'?[1.02,-4.23]:s.id==='service'?[-.62,-2.834]:
    s.id==='electronics'?[2.68,bench.z]:[s.d.x-s.d.s*.72,s.d.monitorZ]}
  function valid(s,x,z){
@@ -129,7 +134,7 @@ export function create(o){
    if(bag.part&&api){
     api.selectStock(bag.part);bag.id=bag.part=bag.origin=null;n=4;
    }
-   if(!view)sit(seats.find(s=>s.id==='electronics'));
+   if(!view)return sit(seats.find(s=>s.id==='electronics'),()=>o.electronics(n));
    o.electronics(n);
   };
   if(api)api.targets(box,open);
@@ -183,6 +188,8 @@ export function create(o){
   const [eye,to,lens,text]=devices[k];enter(k,eye,to,lens);hint(text);
  }
  function register(box,r){
+  const origin=!view&&o.hero()?.origin;
+  if(origin){r.origin=origin;r={...r,eye:origin}}
   if(cold.register(box,r,eyeCamera))return;
   if(!view||devices[mode()]||mode()==='electronics')world(box,r);
   if(!view||['drawer','pc','electronics','thermo'].includes(mode()))stations(box,r);
@@ -203,6 +210,7 @@ export function create(o){
  }
  const input=gestures(canvas,()=>eyeCamera,register,o.available,turn,()=>{clear();cold.stop()},dirty,signal);
  function choose(k){
+  if(o.hero()?.seated||o.hero()?.locked)return true;
   if(view)leave();
   if(devices[k]){device(k);return true}
   if(k==='cooler'){cold.zoom();return true}

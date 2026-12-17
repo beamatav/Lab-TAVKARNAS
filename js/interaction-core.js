@@ -30,15 +30,23 @@ function distance({eye,dir},center,extent,yaw=0){
  }
  return near>.009?near:Infinity;
 }
-export function closest(r,register){
+export function closest(r,register,verify=true){
  let best=null;
  function box(id,center,half,action,reach=2.24,yaw=0,priority=0,drag=null){
    const depth=distance(r,center,half,yaw);
-   if(depth>reach||!Number.isFinite(depth))return;
+   if(depth>(r.origin?8:reach)||!Number.isFinite(depth))return;
    if(!best||depth<best.depth-.001||Math.abs(depth-best.depth)<=.001&&best.priority<priority)
-     best={id,action,depth,priority,drag};
+     best={id,action,depth,priority,drag,reach};
  }
  register(box,r);
+ // Projection starts at the actual lens. A second ray starts at the
+ // player's eyes, so zooming out never extends reach around a wall.
+ if(verify&&r.origin&&best?.action&&best.id!=='hand'){
+  const d=r.eye.map((v,i)=>v+r.dir[i]*best.depth-r.origin[i]),length=Math.hypot(...d);
+  if(length>best.reach+.06||length<.001)return null;
+  const obstacle=closest({eye:r.origin,dir:d.map(v=>v/length)},register,false);
+  if(obstacle&&obstacle.id!==best.id&&obstacle.depth<length-.036)return null;
+ }
  return best;
 }
 export function floor(r,y){
