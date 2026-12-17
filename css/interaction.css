@@ -22,3 +22,19 @@ body.direct #actions #robotAlert[hidden],body.direct #actions #envLoad[hidden],b
 @media(max-width:850px){body.direct #realHint{font-size:12px;padding:6px 9px;max-width:calc(100vw - 340px)}}
 @media(max-width:580px){#realHint{display:none}}
 
+
+/* V30. Only the lab controls suppress selection. Notes use native text editing. */
+#studentPhone{width:44px;height:44px;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#studentPhone svg{display:block;margin:auto}
+#studentPhone:disabled{opacity:.67;color:#ffbc87}
+#studentPhone:disabled:after{content:attr(data-slot);font-size:10px;background:#813615;position:absolute;margin:-13px 0 0 2px;width:19px;border-radius:8px}
+#studentPhone[hidden],#retry30[hidden],#awardInfo[hidden],#studentNotes[hidden]{display:none!important}
+body.direct[data-v30]:has(#studentPhone:not([hidden])) #realHint{box-sizing:border-box;max-width:calc(100vw - 484px - var(--hl) - var(--hr))}
+#awardInfo{position:fixed;bottom:var(--hb,12px);left:50%;max-width:calc(100vw - 268px);transform:translateX(-50%);padding:9px 20px;background:rgba(7,30,34,.95);border:1px solid #b7e2d354;box-shadow:0 3px 12px #06222629;border-radius:12px;color:#fff;text-align:center;font:600 clamp(12px,1.3vw,17px)/1.35 system-ui;pointer-events:none;user-select:none;z-index:13}
+#awardInfo strong,#awardInfo span{display:block}#awardInfo span{color:#fee1a6;font-size:.85em;margin-top:2px;font-weight:500}
+body.direct[data-pov=phone] #realHint{left:var(--hl,14px);top:calc(var(--ht,12px) + 70px);transform:none;max-width:24vw}
+body.direct[data-pov=inspect] #realHint{display:none}
+#studentNotes{position:fixed;display:block;z-index:16;resize:none;box-sizing:border-box;padding:5px;background:#fff8df;color:#203631;outline:none;font:500 clamp(12px,2.25vh,22px)/1.48 system-ui;border:0;border-radius:6px;touch-action:auto;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+@media(max-width:720px){body.direct:has(#studentPhone:not([hidden])) #realHint{display:none}#awardInfo{left:var(--hl,8px);max-width:calc(100vw - 157px);transform:none;padding:5px 9px;text-align:left}body.direct[data-pov=phone] #realHint{display:block;font-size:11px;max-width:22vw}}
+@media(max-height:440px){#awardInfo{padding:5px 10px;line-height:1.16;font-size:12px}}
+
