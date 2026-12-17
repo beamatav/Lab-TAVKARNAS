@@ -657,6 +657,7 @@ function turnedMetal(x,y,z,profile){
   }
  }
 }
+const oldAwardsStart=data.length/8;
 const tx=cx-.075,tz=cz-.25;
 box(tx,.985,tz,.125,.041,.135,'362e28');
 turnedMetal(tx,1.026,tz,[[0,.057],[.024,.065],[.038,.036],[.10,.020],[.13,.043],[.16,.023],[.25,.020],[.28,.052],[.30,.049],[.32,.030],[.39,.033],[.46,.066],[.49,.073],[.50,.060],[.46,.049]]);
@@ -669,6 +670,7 @@ box(cx-.082,.986,cz+.106,.105,.23,.159,'8e2133',{3:'redMedal'});
 box(cx-.07,.986,cz+.279,.094,.25,.093,'304655');
 box(cx,.57,cz+.19,.16,.13,.20,'a2ccbe');box(cx,.70,cz+.19,.18,.045,.22,'cd8385');
 box(cx,.57,cz-.15,.22,.032,.29,'343d43');box(cx,.602,cz-.16,.064,.078,.065,'999f9c');
+const oldAwardsEnd=data.length/8;
 box(cx,.12,cz-.20,.19,.16,.18,'bd9a74');box(cx,.12,cz+.18,.20,.12,.23,'394040');
 // Skirting, electrical trunking and outlets along the left workbench.
 box(-3.941,.012,0,.025,.087,9.91,'bab8ae');
@@ -688,6 +690,7 @@ for(const edge of [-1,1]){
  const zz=cz+edge*.407;
  face([[cx-.208,1.94,zz],[cx+.208,1.94,zz],[cx+.208,.115,zz],[cx-.208,.115,zz]],'white','adcfc9',1);
 }
+const oldGlass=data.length/8;
 face([[cx-.219,1.94,cz+.403],[cx-.219,1.94,cz-.403],[cx-.219,.115,cz-.403],[cx-.219,.115,cz+.403]],'white','d2edea',1);
 const clockGlassStart=data.length/8;diskZ(wc.x,wc.y,wc.z+.015,.181,'e7f3f5');
 const clockGlintStart=data.length/8;for(let i=0;i<16;i++){let a=1.75+i*.038,b=a+.038;const P=(r,t)=>[wc.x+r*Math.cos(t),wc.y+r*Math.sin(t),wc.z+.0155];face([P(.165,a),P(.169,a),P(.169,b),P(.165,b)],'white','ffffff',1);}
@@ -697,7 +700,7 @@ const shaderPrecision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLO
 const vertex='precision highp float;attribute vec3 pos,col;attribute vec2 uv;varying mediump vec3 C;varying '+shaderPrecision+' vec2 T;varying '+shaderPrecision+' vec3 W;uniform '+shaderPrecision+' vec3 eye;uniform vec4 rot;uniform vec2 scale;uniform vec4 p0,p1,p2;uniform vec2 clipDepth;void main(){vec4 aPos=vec4(pos,1.0);highp vec3 worldPos=vec3(dot(p0,aPos),dot(p1,aPos),dot(p2,aPos));W=worldPos;highp vec3 p=worldPos-eye;float a=p.x*rot.x+p.z*rot.y,b=p.x*rot.y-p.z*rot.x;float depth=b*rot.z+p.y*rot.w;gl_Position=vec4(a*scale.x,(p.y*rot.z-b*rot.w)*scale.y,depth*clipDepth.x-clipDepth.y,depth);C=col;T=uv;}';
 const frag='precision '+shaderPrecision+' float;varying mediump vec3 C;varying '+shaderPrecision+' vec2 T;varying '+shaderPrecision+' vec3 W;uniform sampler2D tex;uniform float opacity;uniform float floorGloss;uniform '+shaderPrecision+' vec3 eye;void main(){vec4 sampleColor=texture2D(tex,T);if(sampleColor.a<.35)discard;vec3 rgb=sampleColor.rgb*C;if(floorGloss>.5 && W.z<5.0){vec2 refl=W.xz+(W.xz-eye.xz)*(3.17/max(eye.y,.1));float light=0.0;for(int i=0;i<3;i++){float zz=i==0?-3.4:(i==1?.1:3.7);for(int j=0;j<2;j++){float xx=j==0?-1.9:1.9;vec2 d=(refl-vec2(xx,zz))/vec2(.62,.45);light=max(light,exp(-dot(d,d)*1.4));}}rgb=mix(rgb,vec3(1.0),light*.65);}gl_FragColor=vec4(rgb,opacity);}';
 let program=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,frag]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error('Shader WebGL · '+gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Program WebGL · '+gl.getProgramInfoLog(program));gl.useProgram(program);const sceneBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);for(const [name,n,offset] of [['pos',3,0],['uv',2,12],['col',3,20]]){let i=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,offset)}
-const legacyProgram=program,uniform=n=>gl.getUniformLocation(program,n);let player=null,interaction=null,env=null,casting=false,opacity=uniform('opacity'),eye=uniform('eye'),rot=uniform('rot'),scale=uniform('scale'),floorGloss=uniform('floorGloss'),clipDepth=uniform('clipDepth');let x=0,z=6.55,yaw=0,pitch=-.08,jx=0,jy=0,dirty=true,old=0;
+const legacyProgram=program,uniform=n=>gl.getUniformLocation(program,n);let collection=null,player=null,interaction=null,env=null,casting=false,opacity=uniform('opacity'),eye=uniform('eye'),rot=uniform('rot'),scale=uniform('scale'),floorGloss=uniform('floorGloss'),clipDepth=uniform('clipDepth');let x=0,z=6.55,yaw=0,pitch=-.08,jx=0,jy=0,dirty=true,old=0;
 let p0=uniform('p0'),p1=uniform('p1'),p2=uniform('p2');function identityPose(){gl.uniform4f(p0,1,0,0,0);gl.uniform4f(p1,0,1,0,0);gl.uniform4f(p2,0,0,1,0)}
 
 // V8 Kingroon KP3S: exact source GLB geometry, original animation channels baked to 60 Hz.
@@ -747,7 +750,12 @@ function drawSolid(){let cursor=desks[desks.length-1].first+desks[desks.length-1
   gl.drawArrays(gl.TRIANGLES,teacherStart,teacherEnd-teacherStart);
   identityPose();cursor=teacherEnd;
  }
- for(const g of rigidGroups){const first=g.start/8;if(first>cursor)gl.drawArrays(gl.TRIANGLES,cursor,first-cursor);rigidPose(g);gl.drawArrays(gl.TRIANGLES,first,g.base.length/8);identityPose();cursor=first+g.base.length/8;}if(solidVertices>cursor)gl.drawArrays(gl.TRIANGLES,cursor,solidVertices-cursor);}
+ for(const g of rigidGroups){const first=g.start/8;if(first>cursor)gl.drawArrays(gl.TRIANGLES,cursor,first-cursor);rigidPose(g);gl.drawArrays(gl.TRIANGLES,first,g.base.length/8);identityPose();cursor=first+g.base.length/8;}if(collection?.collection){
+  gl.drawArrays(gl.TRIANGLES,cursor,oldAwardsStart-cursor);
+  cursor=oldAwardsEnd;
+ }
+ if(solidVertices>cursor)gl.drawArrays(gl.TRIANGLES,cursor,solidVertices-cursor);
+}
 // V12: one shared indexed GPU model per asset, fixed detail at all distances.
 const workstationModels={};let workstationsReady=false;
 async function loadWorkstations(){
@@ -1131,7 +1139,7 @@ function endJoy(e){if(e.pointerId!==joyId)return;joyId=null;jx=jy=0;nub.style.tr
 function free(a,b){
  // If a drawer opens beside the player, always permit walking back into the aisle.
  if(electronics?.drawerHit(a,b)&&!(a<x&&electronics.drawerHit(x,z)))return false;
- return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!interaction?.blocked(a,b)&&!env?.hit(a,b)&&!utilities?.sash.hit(a,b)&&!utilities?.seatHits(a,b)&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
+ return Math.abs(a)<3.8&&b> -4.79&&b<6.82&&!collection?.hit(a,b)&&!interaction?.blocked(a,b)&&!env?.hit(a,b)&&!utilities?.sash.hit(a,b)&&!utilities?.seatHits(a,b)&&!doorHits(a,b,doorAmount)&&!obstacles.some(([l,r,k,f])=>a>l-.16&&a<r+.16&&b>k-.16&&b<f+.16)}
  // Local bed coordinates measured on the visible top faces in the V21 runtime.
  // Track the very same interpolated transform used by each printer draw call.
  const anchors=[
@@ -1175,6 +1183,14 @@ function free(a,b){
      pose:()=>({eye:viewEye,yaw,pitch,lens:viewLens}),bed:printBed,rewind:i=>printFrame(i,0)
    });
  }
+ // While the first scene is idle, leave its first frame on screen. This
+ // prevents a software GPU queue from blocking optional asset uploads.
+ // Any input resumes live rendering immediately, including during recovery.
+ let firstIdle=true;
+ const wake=()=>{firstIdle=false;dirty=true};
+ for(const type of ['keydown','pointerdown','wheel','change','resize'])
+  addEventListener(type,wake,{once:true,passive:true,capture:true});
+ const playerRecovery=document.querySelector('#playerRetry');
  let clockSecond=-1;
  function updateClock(){const now=env?Math.floor(env.state.s.minutes*60000)+new Date().getTimezoneOffset()*60000:Date.now(),tick=Math.floor(now/100);if(tick===clockSecond)return;clockSecond=tick;const d=new Date(now),sec=d.getSeconds()+d.getMilliseconds()/1000;const angles=[(d.getHours()%12+d.getMinutes()/60+sec/3600)*Math.PI/6,(d.getMinutes()+sec/60)*Math.PI/30,sec*Math.PI/30];clockHands.forEach((h,i)=>{const a=angles[i],c=Math.cos(a),q=Math.sin(a),v=h.v;v.set(h.base);for(let j=0;j<v.length;j+=8){const dx=h.base[j]-wc.x,dy=h.base[j+1]-wc.y;v[j]=wc.x+dx*c+dy*q;v[j+1]=wc.y-dx*q+dy*c}uploadPart(h.start,v)});dirty=true}
 
@@ -1187,6 +1203,12 @@ function free(a,b){
    }
  }
  function frame(t){if(document.hidden||!window.TAVExperience.canPlay()){player?.pause();env?.state.pause();robotics?.suspend();utilities?.stop();old=t;jx=jy=0;keys.clear();printing?.jobs.suspend();requestAnimationFrame(draw);return;}
+ if(firstIdle&&lastEnvironmentFrame){
+   if(envBusy||busy28||(interaction&&!player?.ready&&playerRecovery.hidden)){
+    old=t;requestAnimationFrame(draw);return;
+   }
+   firstIdle=false;dirty=true;
+ }
  // The rack faces away from the clock. Avoid refreshing a static collection
  // ten times per second. Clock hands catch up to wall time on return.
  if(env){
@@ -1195,6 +1217,7 @@ function free(a,b){
    if(s.autoTime||fx.rpm>1||fx.rain>.003||fx.button||s.autoWeather||env.ui.active||z>4||yaw>1.6||yaw< -1.6||t-lastEnvironmentFrame>175)dirty=true;
  }
  interaction?.tick(t);
+ if(collection)try{collection.tick(t)}catch(e){collectionFail(e)}
  if(!envBusy&&printing?.mode!=='display'&&!elActive)updateClock();
  const strideDt=Math.max(0,Math.min(.12,(t-old)/1000));let dt=Math.min(.05,strideDt);old=t;if(play.tick(t,serviceClose))dirty=true;updatePrinter(t);updateKingroon(t);
  if(printing){
@@ -1214,6 +1237,7 @@ function free(a,b){
   [x,z]=player.advance(x,z,yaw,a,f,keys.has('shift'),!!(jx||jy),strideDt);
  }else if(a||f){let v=2.2*dt/Math.max(1,Math.hypot(a,f)),nx=x+(a*Math.cos(yaw)+f*Math.sin(yaw))*v,nz=z+(a*Math.sin(yaw)-f*Math.cos(yaw))*v;if(free(nx,z))x=nx;if(free(x,nz))z=nz;dirty=true}
  player?.tick(t);
+ if(collection)try{collection.afterPose(t)}catch(e){collectionFail(e)}
  const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight),cap=TAVModels.budget?.(gl)||{edge:4096,pixels:2073600},ratio=Math.min(cap.edge/Math.max(cw,ch),devicePixelRatio||1,window.TAVExperience.quality==='hd'?3:1.12,Math.sqrt((window.TAVExperience.quality==='hd'?cap.pixels:620000)/(cw*ch))),w=Math.max(1,Math.round(cw*ratio)),h=Math.max(1,Math.round(ch*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;printing?.refresh()}
  if(utilityView&&(a||f||inspecting||serviceClose||remoteOpen||printing?.active))utilityView='';
  const available=!interaction?.occupied&&!env?.ui.active&&!elActive&&!robotics?.active&&!inspecting&&!serviceClose&&!remoteOpen&&!printing?.active&&!printing?.collection.held;
@@ -1231,12 +1255,17 @@ function free(a,b){
    printing.renderPreview();gl.useProgram(program);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
    dirty=true;requestAnimationFrame(draw);return;
  }
- if(dirty){lastEnvironmentFrame=t;gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.viewport(0,0,w,h);gl.clearColor(.75,.83,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(dirty){
+ // A camera exposure is rendered before the normal view in the same loop.
+ // No HUD, phone or previous camera frame can enter the resulting bitmap.
+ const exposure=collection?.capture;
+ for(const capture of exposure?[exposure,null]:[null]){
+ lastEnvironmentFrame=t;gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.viewport(0,0,w,h);gl.clearColor(.75,.83,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const hideService=!serviceNearby();
  if(hideService&&!serviceClose&&info.textContent.startsWith('Pilih Duduk / Mulai servis'))info.textContent=matchMedia('(pointer:coarse)').matches?'Joystick untuk jalan · Geser layar untuk melihat':'WASD untuk jalan · Seret mouse untuk melihat';
  if(serviceOpen.hidden!==hideService)serviceOpen.hidden=quickLook.hidden=hideService;
  const robotCamera=robotics?.active?robotics.camera:null;
- const oldYaw=yaw,oldPitch=pitch,focus=env?.ui.camera||(elActive&&electronics?.camera)||robotCamera||printing?.camera||interaction?.camera||player?.camera;
+ const oldYaw=yaw,oldPitch=pitch,focus=capture||env?.ui.camera||(elActive&&electronics?.camera)||robotCamera||printing?.camera||interaction?.camera||player?.camera;
  let serviceView;
  if(focus){
   viewEye=focus.eye;yaw=focus.yaw;pitch=focus.pitch;gl.uniform3f(eye,...viewEye);
@@ -1250,7 +1279,7 @@ function free(a,b){
   if(printerClose)yaw=Math.max(-1.15,Math.min(1.15,yaw));
   const radius=(enderClose?1.58:printerClose?.94:.225*activeRobot.size)*Math.max(1,h/w*.84);
   viewEye=[(enderClose?-.9:printerClose?-1.88:activeRobot.x)-radius*Math.sin(yaw)*Math.cos(pitch),(printerClose?1.25:.0242+.0238*activeRobot.size)-radius*Math.sin(pitch),(printerClose?-4.49:activeRobot.z)+radius*Math.cos(yaw)*Math.cos(pitch)];gl.uniform3f(eye,...viewEye);
- }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;interaction?.record(viewEye,yaw,pitch,lens);gl.uniform2f(scale,lens*h/w,lens);const near=focus?.near??(focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14),far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
+ }else{viewEye=[x,utilityView==='cooler'?utilities.tapEye:1.54,z];gl.uniform3f(eye,...viewEye);}gl.uniform4f(rot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));const lens=focus?focus.lens:serviceClose?serviceView.lens:inspecting&&enderClose?2.82:utilityView==='cooler'?1.92:utilityView==='entrance-window'?1.04:1.35;viewLens=lens;if(!capture)interaction?.record(viewEye,yaw,pitch,lens);gl.uniform2f(scale,lens*h/w,lens);const near=focus?.near??(focus?.012:serviceClose?.014:inspecting&&!printerClose?.025:.14),far=24;gl.uniform2f(clipDepth,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(opacity,1);
  const tableOnly=serviceClose&&TAVCamera.tabletopOnly();
  if(env&&!tableOnly){
    interaction?.lcd.update(t,viewEye,visibleDesk);
@@ -1268,7 +1297,11 @@ function free(a,b){
  if(!tableOnly){drawSolid();if(!focus||visibleDesk(-1.97,1.26,-4.45,.78))drawKingroon();drawDesks();drawAC();drawEntrance(false);env?.draw();identityPose();utilities.draw(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);printing?.world(visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);}
  // The printer close-up looks toward -Z. The workshop is entirely behind this view.
  if(!focus||printing.mode!=='job')service.draw(gl,program,setSceneAttrib,visibleDesk,viewEye,yaw,pitch,lens,w/h,near,far);
- if(env&&!tableOnly)player?.draw({eye:viewEye,yaw,pitch,lens,near,aspect:w/h},env.gfx.light,false);
+ const lensPose={eye:viewEye,yaw,pitch,lens,near,aspect:w/h};
+ if(env&&!tableOnly){
+  player?.draw(lensPose,env.gfx.light,false,capture?.pass||(interaction?.mode()==='phone'?'phone':''));
+  if(collection)try{collection.draw(lensPose,false,capture)}catch(e){collectionFail(e)}
+ }
  gl.useProgram(program);setSceneAttrib(sceneBuffer);identityPose();
  gl.bindTexture(gl.TEXTURE_2D,labTexture);
  if(!tableOnly){
@@ -1280,12 +1313,17 @@ function free(a,b){
  drawEntrance(true);
  if(env)gl.uniform1f(env.gfx.u.glassRain,0);
  drawElectronics(true);drawVentGlass();gl.uniform1f(opacity,.125);
- gl.drawArrays(gl.TRIANGLES,solidVertices,clockGlassStart-solidVertices);
+ gl.drawArrays(gl.TRIANGLES,solidVertices,(collection?.collection?oldGlass:clockGlassStart)-solidVertices);
  gl.uniform1f(opacity,.055);gl.drawArrays(gl.TRIANGLES,clockGlassStart,clockGlintStart-clockGlassStart);gl.uniform1f(opacity,.26);gl.drawArrays(gl.TRIANGLES,clockGlintStart,partitionStart-clockGlintStart);gl.uniform1f(opacity,.28);gl.drawArrays(gl.TRIANGLES,partitionStart,data.length/8-partitionStart);
+ if(collection)try{collection.draw(lensPose,true,capture)}catch(e){collectionFail(e)}
  gl.depthMask(true);gl.disable(gl.BLEND);env?.gfx.end();}
  if(printing){
-   printing.overlay(projected);setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
+   if(capture){
+    try{collection?.captureFrame()}catch(e){collectionFail(e)}
+   }else printing.overlay(projected);
+   setSceneAttrib(sceneBuffer);gl.bindTexture(gl.TEXTURE_2D,labTexture);
    if(focus){yaw=oldYaw;pitch=oldPitch;}
+ }
  }
  dirty=false}requestAnimationFrame(draw)}
 // Optional robotics is mounted only after the V24 core has finished booting.
@@ -1464,8 +1502,18 @@ function environmentFail(error){
 async function loadEnvironment(){
  if(env||envBusy||TAVBoot.error)return;
  envBusy=true;envLoad.hidden=false;envLoad.disabled=true;envLoad.textContent='Memuat lingkungan V27…';
- let timer;const control=new AbortController(),suffix='?v=29p1'+(envAttempt++?'&retry='+Date.now():'');
+ let timer;const control=new AbortController(),suffix='?v=30p1'+(envAttempt++?'&retry='+Date.now():'');
+ // A slow GPU may spend longer than one network timeout uploading the
+ // complete set. Keep the stall guard while each dependency makes progress.
+ let stale;
+ const timeout=new Promise((_,reject)=>{stale=reject});
+ function progress(){
+  if(control.signal.aborted)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{control.abort();stale(Error('Waktu muat V27 habis'))},55000);
+ }
  try{
+   progress();
    envSheet?.remove();envSheet=document.createElement('link');envSheet.rel='stylesheet';
    const style=new Promise((resolve,reject)=>{
      envSheet.onload=resolve;envSheet.onerror=()=>reject(Error('environment.css'));
@@ -1474,11 +1522,12 @@ async function loadEnvironment(){
    const init=async()=>{
     const [mod]=await Promise.all([import('./environment-world.js'+suffix),style]);
     if(control.signal.aborted)throw Error('Waktu habis');
-    return mod.create({gl,room:legacyProgram,bind:setSceneAttrib,atlas:labTexture,visible:visibleDesk,
+    progress();
+    return mod.create({gl,room:legacyProgram,bind:setSceneAttrib,atlas:labTexture,visible:visibleDesk,progress,
      signal:control.signal,sash:utilities.sash,clear:clearMotion,refresh:()=>dirty=true,
      ac:()=>({ac:acOn,setpoint:acTemp}),applyAC:(on,temp)=>{acOn=on;acTemp=temp;syncRemote()}})
    };
-   env=await Promise.race([init(),new Promise((_,reject)=>timer=setTimeout(()=>{control.abort();reject(Error('Waktu muat V27 habis'))},55000))]);
+   env=await Promise.race([init(),timeout]);
    selectProgram(env.gfx.program);computers.attachEnvironment(env.state);
    if(env.hit(x,z))z=6.49;
    envLoad.hidden=true;envLoad.title='';dirty=true;loadInteraction();
@@ -1500,7 +1549,7 @@ function interactionFail(e){
 async function loadInteraction(){
  if(!env||busy28||interaction||TAVBoot.error)return;
  busy28=true;retry28.hidden=true;let timer;
- const owner=env,suffix='?v=29p1'+(attempt28++?'&retry='+Date.now():'');
+ const owner=env,suffix='?v=30p1'+(attempt28++?'&retry='+Date.now():'');
  try{
   const style=new Promise((resolve,reject)=>{
    versionSheet?.remove();const sheet=versionSheet=document.createElement('link');
@@ -1514,10 +1563,10 @@ async function loadInteraction(){
     'interaction-world':api.create,'tav-pc':computers.preview,'environment-utilities':utilities.parts,
     'models':TAVModels.budget,'environment-view':utilities.parts?.view?.contacts,
     'environment-render':env.gfx.u.shadowStep,'electronics':!electronics||electronics.targets
-   }))if(!ok)throw Error('Versi tidak cocok · js/'+file+'.js?v=29p1');
+   }))if(!ok)throw Error('Versi tidak cocok · js/'+file+'.js?v=30p1');
   retry28.title=retry28.textContent="";interaction=api.create({
    gl,canvas,desks,bench,util:utilities,env,pc:computers,printer:printing,robots,obstacles,models:workstationModels,
-   hero:()=>player,clear:clearMotion,dirty:()=>dirty=true,player:()=>[x,z],visible:visibleDesk,bind:setSceneAttrib,
+   extras:()=>collection,hero:()=>player,clear:clearMotion,dirty:()=>dirty=true,player:()=>[x,z],visible:visibleDesk,bind:setSceneAttrib,
    current:()=>({eye:viewEye,yaw,pitch,lens:viewLens}),
    available:()=>!player?.locked&&!serviceClose&&!document.hidden&&TAVExperience.canPlay()&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing.active&&!env.ui.active,
    turn(a,b){yaw+=a;pitch=Math.max(-1.3,Math.min(1.2,pitch+b));dirty=true},
@@ -1525,27 +1574,53 @@ async function loadInteraction(){
    service:quick=>enterService(quick,true),remote:openRemote,robot:startRobot,print:i=>printing.open(i),
    doors:registerDoors
   });
-  attachPlayer();dirty=true;
+  attachPlayer();attachCollection();dirty=true;
  }catch(e){interactionFail(e)}
  finally{clearTimeout(timer);busy28=false}
 }
 function registerDoors(box){
  for(const d of doorLeaves)box(d.name,doorPoint(d,d.px+d.center,1.275,0),[.403,1.275,.05],toggleDoor,2.24,d.sign*1.45*doorAmount);
 }
-function detachPlayer(){player?.dispose();player=null}
+const retry30=document.querySelector('#retry30'),phoneButton=document.querySelector('#studentPhone');
+let attempt30=0;
+function collectionFail(e){
+ console.warn('V30',e);const old=collection;collection=null;
+ if(['inspect','awards','locker','phone'].includes(interaction?.mode()))interaction.leave(true);
+ old?.dispose();retry30.hidden=false;retry30.onclick=attachCollection;retry30.title=String(e.message||e);
+ retry30.textContent='Coba lagi · koleksi V30';dirty=true;
+}
+async function attachCollection(){
+ const owner=interaction;if(!owner||collection)return;
+ const suffix='?v=30p1'+(attempt30++?'&retry='+Date.now():'');
+ retry30.hidden=true;
+ let timer;
+ try{
+  const [api]=await Promise.race([
+   Promise.all([import('./collection-world.js'+suffix),window.TAV30||import('./tav30.js'+suffix)]),
+   new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Waktu muat koleksi habis')),30000))
+  ]);
+  if(owner!==interaction||collection)return;
+  collection=api.create({gl,canvas,interaction,env,dirty:()=>dirty=true,hero:()=>player,
+   doors:registerDoors,button:phoneButton,retry:retry30,visible:visibleDesk,position:()=>({x,z,yaw,pitch}),
+   carrying:()=>!!printing?.collection.held,freeUI:()=>!document.hidden&&TAVExperience.canPlay()&&
+    !env.ui.active&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing?.active&&!utilityView});
+ }catch(e){if(owner===interaction)collectionFail(e)}
+ finally{clearTimeout(timer)}
+}
+function detachPlayer(){collection?.dispose();collection=null;player?.dispose();player=null}
 let playerAttempt=0;
 async function attachPlayer(){
  const owner=interaction,retry=document.querySelector('#playerRetry');
  if(!owner||player||new URLSearchParams(location.search).get('brama')==='off')return;
  retry.hidden=true;
- const suffix='?v=29p1'+(playerAttempt++?'&retry='+Date.now():'');
+ const suffix='?v=30p1'+(playerAttempt++?'&retry='+Date.now():'');
  let timer;
  try{
   const api=await Promise.race([import('./brama-player.js'+suffix),
    new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Waktu muat modul Brama habis')),30000))]);
   if(owner!==interaction||player||gl.isContextLost())return;
   player=api.create({gl,canvas,button:document.querySelector('#bramaCamera'),retry,
-   desks,obstacles,util:utilities,interaction,doors:registerDoors,
+   extras:()=>collection,desks,obstacles,util:utilities,interaction,doors:registerDoors,
    clear:clearMotion,dirty:()=>dirty=true,free,state:()=>({x,z,yaw,pitch}),
    restore(p){({x,z,yaw,pitch}=p);dirty=true},
    available:()=>!interaction.occupied&&!env.ui.active&&!elActive&&!serviceClose&&!printing?.active&&

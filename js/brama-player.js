@@ -51,7 +51,11 @@ export function create(o){
  async function load(){
   request?.abort();
   const ctrl=request=new AbortController(),attempt=++count;
-  const timeout=setTimeout(()=>ctrl.abort(),55000);
+  let timeout;
+  function progress(){
+   clearTimeout(timeout);timeout=setTimeout(()=>ctrl.abort(),55000);
+  }
+  progress();
   function current(){return !expired&&request===ctrl}
   const suffix='?v=29p1'+(retrying?'&retry='+attempt:'');
   async function fetchAsset(path,json=false){
@@ -65,6 +69,7 @@ export function create(o){
    if(!helper){
     if(!globalThis.BramaV29)await import('./brama-v29.js'+suffix);
     const cfg=await fetchAsset('./assets/player/BramaCamera.json',true);
+    progress();
     if(!current())return;
     if(cfg.schemaVersion!==2||cfg.cycle?.join()!=='back,front,eyes')throw Error('Konfigurasi Brama V3 tidak sesuai');
     let store;try{store=localStorage}catch{}
@@ -75,6 +80,7 @@ export function create(o){
    if(variant===path)return;
    const data=await fetchAsset(path);
    if(!current())return;
+   progress();
    const asset=decode(data,config),next=rig(asset,config);
    const nextGPU=await build(gl,asset,ctrl.signal,quality==='hd');
    if(!current()||ctrl.signal.aborted){
@@ -231,7 +237,7 @@ export function create(o){
    const w=model.name==='Sit'?1:smooth(seat.up?1-model.phase:model.phase);
    model.evaluate([u,h*w,v],seat.angle,h,w);
   }else{
-   let carry=Number(interaction.cold.held);
+   let carry=Number(interaction.cold.held||interaction.mode()==='phone');
    if(task){
     const phase=model.phase;
     carry*=smooth(clamp(Math.abs(phase-.5)*3,0,1));
@@ -250,10 +256,10 @@ export function create(o){
   if(button.disabled!==!!view.busy)button.disabled=!!view.busy;
   if(task||seat&&!seat.inside)dirty();
  }
- function draw(camera,light,shadow){
-  if(!ready()||!shadow&&!cam)return;
+ function draw(camera,light,shadow,pass=''){
+  if(!ready()||!shadow&&(!cam&&!pass||pass==='rear'))return;
   try{
-   renderer.draw(model,camera,light,shadow,n=>!seat&&(helper.hide(n)||view.inside&&
+   renderer.draw(model,camera,light,shadow,n=>pass!=='selfie'&&!seat&&(helper.hide(n)||(view.inside||pass==='phone')&&
      (config.modes.eyes.hideMeshes.includes(n)||config.modes.eyes.hideMeshPrefixes.some(p=>n.startsWith(p)))));
   }catch(e){fail(e)}
  }
@@ -267,6 +273,10 @@ export function create(o){
   get stamp(){return shadowKey()},
   get variant(){return variant},get animation(){return model?.name},
   get zoom(){return view?.zoom},get bodyYaw(){return body},
+  get phoneRig(){
+   return ready()?{body,hand:model.socket('Attach_Hand_R'),eyes:model.socket('Camera_Eyes'),
+    chest:model.socket('Camera_Chest'),safe:view.safe}:null;
+  },
   get remoteHand(){return grip?hold('remote'):null},
   takeRemote(open){
    if(!ready())return open();

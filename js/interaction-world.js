@@ -28,8 +28,9 @@ export function create(o){
  }
  function mode(){return view?.mode||'walk'}
  let degraded=false;
- function leave(){
+ function leave(force=false){
   if(!view||o.hero()?.locked)return;
+  if(o.extras?.()?.leave(force===true))return;
   o.hero()?.stand();cold.stop();view=null;exit.hidden=true;note.hidden=true;
   delete body.dataset.pov;lcd.reset();clear();dirty();canvas.focus({preventScroll:true});
  }
@@ -144,7 +145,7 @@ export function create(o){
   const {s,fx}=env.state;
   function apply(data){env.state.update(data);TAVAudio.play('switch')}
   if(r.eye[2]<4.956){
-   for(let i=0;i<3;i++){
+   if(!o.extras()?.switches)for(let i=0;i<3;i++){
     const id='zone'+i;
     box(id,[1.174-i*.024,1.35,4.923],[.01195,.029,.004],()=>{
      apply({autoLights:false,zones:s.zones.map((a,j)=>i===j?!a:a)});
@@ -190,6 +191,7 @@ export function create(o){
  function register(box,r){
   const origin=!view&&o.hero()?.origin;
   if(origin){r.origin=origin;r={...r,eye:origin}}
+  if(o.extras()?.register(box,r))return;
   if(cold.register(box,r,eyeCamera))return;
   if(!view||devices[mode()]||mode()==='electronics')world(box,r);
   if(!view||['drawer','pc','electronics','thermo'].includes(mode()))stations(box,r);
@@ -204,6 +206,7 @@ export function create(o){
   if(shelf)box('collection',shelf,[.28,.27,.11],()=>printer.display(4),1.74);
  }
  function turn(dx,dy){
+  if(o.extras()?.turn(dx,dy))return;
   if(!view)return o.turn(dx,dy);
   view.yaw=clamp(view.yaw+dx,view.baseYaw-1.14,view.baseYaw+1.14);
   view.pitch=clamp(view.pitch+dy,Math.max(-1.54,view.basePitch-.9),Math.min(1.4,view.basePitch+.82));dirty();
@@ -211,7 +214,8 @@ export function create(o){
  const input=gestures(canvas,()=>eyeCamera,register,o.available,turn,()=>{clear();cold.stop()},dirty,signal);
  function choose(k){
   if(o.hero()?.seated||o.hero()?.locked)return true;
-  if(view)leave();
+  if(view)leave(true);
+  if(o.extras()?.choose(k))return true;
   if(devices[k]){device(k);return true}
   if(k==='cooler'){cold.zoom();return true}
   if(k==='freezer'){cold.fridge();return true}

@@ -173,6 +173,7 @@ export async function create(opts){
      const m=await TAVModels.load(gl,'./assets/models/'+d.asset+query,{pivots,namedGroups,part,byteWhite:true,glass:true,displays:[thermo.display.node]});
      models.set(d,m);m.pivots=pivots;
      if(!m.triangles||namedGroups.some(k=>!pivots[k]))throw Error('Node tidak lengkap · '+d.asset);
+     opts.progress?.();
      m.casters=m.ranges.filter(r=>!['slab',thermo.display.node].includes(r.group)&&!r.group.includes('Diffuser')&&!r.group.includes('Dynamic'));
    }));
    const failure=results.find(r=>r.status==='rejected');
@@ -187,11 +188,13 @@ export async function create(opts){
    }
    stats.triangles=[...models.values()].reduce((sum,m)=>sum+m.triangles,0);
    ui=controls(state,opts.clear,opts.refresh,stats,gl.canvas);
+   let switchXL=false;
    const hit=(x,z)=>hall.colliders_local_xz.some(({min,max})=>x>min[0]-.16&&x<max[0]+.16&&z>5+min[1]-.16&&z<5+max[1]+.16);
    const yardVisible=()=>visible(0,2.05,11.7,8.55);
    function draw(glass=false,depth=false){
     for(const f of fixtures){
      const {d,x,y,z,r,i}=f,m=models.get(d);
+     if(switchXL&&d===wall)continue;
      if(depth&&![hall,blinds].includes(d))continue;
      if(!depth&&!(d===yard?yardVisible():visible(x,d===hall?1.68:d===blinds?2.08:y,d===hall?6:z,r)))continue;
      if(glass&&!m.transparent.length)continue;
@@ -247,7 +250,7 @@ export async function create(opts){
     }
     mat();gl.uniform1f(u.opacity,1);gl.bindTexture(gl.TEXTURE_2D,atlas);
    }
-   return {state,gfx,draw,ui,hit,yardVisible,dispose};
+   return {state,gfx,draw,ui,hit,yardVisible,dispose,set switchXL(v){switchXL=v}};
  }catch(e){dispose();throw e}
 }
 

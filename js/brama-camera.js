@@ -55,7 +55,7 @@ function geometry(o){
  for(const d of o.desks)add(d.x+d.s*.102,1.107,d.monitorZ,.11,.28,.36);
  add(1.05,1.17,-3.47,.34,.24,.069);
  return ()=>{
-  const out=boxes.slice(),w=o.util.sash;
+  const out=boxes.concat(o.extras?.()?.cameraBoxes()||[]),w=o.util.sash;
   o.doors((_,center,half,fn,reach,yaw)=>out.push([center,half,yaw]));
   out.push([w.center(),[.296,.601,.04],-w.amount*1.32]);
   for(const [x,,z] of [...o.util.chairs,o.interaction.teacher])out.push([[x,.273,z],[.222,.273,.222]]);
@@ -180,6 +180,7 @@ export function orbit(o,helper,config){
   if(eased===1)ramp=null;
   return cam;
  }
- return {shoot,cycle,magnify,reset,get busy(){return !!ramp},get inside(){return inside},
+ return {shoot,cycle,magnify,reset,
+  safe(from,to){return mix(from,to,sweep(from,to,.065,collect()))},get busy(){return !!ramp},get inside(){return inside},
   get eyes(){return eyes},get zoom(){return zoom[helper.mode]}};
 }
