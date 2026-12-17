@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 2,
+  "status": "integration_candidate",
+  "units": "meters",
+  "forwardAxis": "+Z",
+  "upAxis": "+Y",
+  "leftAxis": "+X",
+  "root": "Character_Root",
+  "skin": "TAV_Humanoid",
+  "jointCount": 55,
+  "heightAssumed": 1.75,
+  "heightWithShoesAndHair": {
+    "rest": 1.780492,
+    "idleStart": 1.7755
+  },
+  "defaultMode": "back",
+  "cycle": [
+    "back",
+    "front",
+    "eyes"
+  ],
+  "keyboardCycle": "KeyV",
+  "touchControl": "camera",
+  "rememberLast": true,
+  "storageKey": "tav.v29.exploreCamera",
+  "anchorSpace": "Posisi dunia aset pada skala 1, sebelum transformasi pemain. Saat animasi aktif baca matriks node setelah skin diperbarui.",
+  "anchors": {
+    "Character_Root": {
+      "parent": null,
+      "bind": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "idleStart": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sitStart": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Camera_Eyes": {
+      "parent": "Head",
+      "bind": [
+        0.0,
+        1.624,
+        0.147
+      ],
+      "idleStart": [
+        0.0,
+        1.618824,
+        0.155878
+      ],
+      "sitStart": [
+        0.0,
+        1.21164,
+        -0.196758
+      ]
+    },
+    "Camera_Head": {
+      "parent": "Head",
+      "bind": [
+        0.0,
+        1.642,
+        0.034
+      ],
+      "idleStart": [
+        0.0,
+        1.637021,
+        0.042909
+      ],
+      "sitStart": [
+        0.0,
+        1.242701,
+        -0.306886
+      ]
+    },
+    "Camera_Chest": {
+      "parent": "Chest",
+      "bind": [
+        0.0,
+        1.312,
+        0.012
+      ],
+      "idleStart": [
+        0.0,
+        1.307359,
+        0.016616
+      ],
+      "sitStart": [
+        0.0,
+        0.917109,
+        -0.365707
+      ]
+    },
+    "Attach_Hand_L": {
+      "parent": "Hand.L",
+      "bind": [
+        0.417721,
+        0.859871,
+        0.095185
+      ],
+      "idleStart": [
+        0.243014,
+        0.801078,
+        0.038442
+      ],
+      "sitStart": [
+        0.115813,
+        0.644954,
+        -0.034925
+      ]
+    },
+    "Shoe_Socket_L": {
+      "parent": "Foot.L",
+      "bind": [
+        0.115,
+        0.094,
+        0.009
+      ],
+      "idleStart": [
+        0.115,
+        0.094,
+        0.009
+      ],
+      "sitStart": [
+        0.115,
+        0.094,
+        0.009
+      ]
+    },
+    "Attach_Hand_R": {
+      "parent": "Hand.R",
+      "bind": [
+        -0.417721,
+        0.859871,
+        0.095185
+      ],
+      "idleStart": [
+        -0.243022,
+        0.798939,
+        0.041872
+      ],
+      "sitStart": [
+        -0.115898,
+        0.644537,
+        -0.041899
+      ]
+    },
+    "Shoe_Socket_R": {
+      "parent": "Foot.R",
+      "bind": [
+        -0.115,
+        0.094,
+        0.009
+      ],
+      "idleStart": [
+        -0.115,
+        0.094,
+        0.009
+      ],
+      "sitStart": [
+        -0.115,
+        0.094,
+        0.009
+      ]
+    }
+  },
+  "modes": {
+    "back": {
+      "type": "thirdPerson",
+      "focusAnchor": "Camera_Chest",
+      "localOffset": [
+        0.18,
+        0.65,
+        -2.4
+      ],
+      "targetOffset": [
+        0,
+        -0.175,
+        0
+      ],
+      "space": "avatarYaw",
+      "verticalFovDeg": 68,
+      "nearPlaneSuggested": 0.035,
+      "orbit": true,
+      "pitchRangeDeg": [
+        -58,
+        66
+      ],
+      "zoomRangeM": [
+        0.58,
+        4.5
+      ],
+      "cameraCollision": true
+    },
+    "front": {
+      "type": "thirdPerson",
+      "focusAnchor": "Camera_Chest",
+      "localOffset": [
+        0,
+        0.32,
+        2.15
+      ],
+      "targetOffset": [
+        0,
+        -0.23,
+        0
+      ],
+      "space": "avatarYaw",
+      "verticalFovDeg": 62,
+      "nearPlaneSuggested": 0.02,
+      "orbit": true,
+      "pitchRangeDeg": [
+        -58,
+        66
+      ],
+      "zoomRangeM": [
+        0.58,
+        4.5
+      ],
+      "cameraCollision": true
+    },
+    "eyes": {
+      "type": "firstPerson",
+      "anchor": "Camera_Eyes",
+      "verticalFovDeg": 72,
+      "pitchRangeDeg": [
+        -79,
+        78
+      ],
+      "nearPlaneSuggested": 0.035,
+      "hideMeshPrefixes": [
+        "Head_",
+        "Hair_",
+        "Collar_"
+      ],
+      "hideMeshes": [
+        "Head_Brows",
+        "Collar_Trim",
+        "Collar_Inner",
+        "Head_Face",
+        "Collar_Fold",
+        "Hair_Sepia",
+        "Hair_Soft_black",
+        "Hair_Umber_shine",
+        "Head_Eyes",
+        "Head_Lashes",
+        "Hair_Cards"
+      ],
+      "hideScope": "localCameraPass",
+      "castShadowWhileHidden": true,
+      "usePlayerYaw": true,
+      "cameraCollision": true
+    }
+  },
+  "collision": {
+    "strategy": "sphereSweep",
+    "fallback": "multiRaycast",
+    "source": "V28 environment colliders",
+    "ignoreSelf": true,
+    "radiusM": 0.115,
+    "safetyMarginM": 0.04,
+    "contractSeconds": 0.055,
+    "recoverSeconds": 0.23,
+    "hardLimitAtHit": true,
+    "firstPersonRadiusM": 0.035
+  },
+  "controller": {
+    "modeBlendSeconds": 0.26,
+    "targetDampingSeconds": 0.115,
+    "moveBasis": "cameraXZ",
+    "faceMovement": true,
+    "retainIdleYaw": true,
+    "suspendWhen": [
+      "modal",
+      "typing",
+      "objectInteraction",
+      "facilityPOV",
+      "seatTransition"
+    ],
+    "keepMobileJoystick": true,
+    "restoreLastExplorationMode": true,
+    "facilityPOV": [
+      "studentPC",
+      "teacherPC",
+      "fullMonitor",
+      "serviceDesk",
+      "electronicsLab",
+      "dispenser",
+      "freezer",
+      "printer"
+    ]
+  },
+  "seated": {
+    "clip": "Sit",
+    "hipsInAsset": [
+      0.0,
+      0.538,
+      -0.407
+    ],
+    "seatPlaneYEstimate": 0.4383,
+    "alignToMovedChair": true,
+    "preserveFacilityPOV": true,
+    "verifiedInV28": false
+  },
+  "clipNames": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sit": "Sit",
+    "sitDown": "SitDown",
+    "standUp": "StandUp",
+    "walkBack": "WalkBack",
+    "reach": "Reach"
+  },
+  "animations": {
+    "Idle": {
+      "durationSeconds": 3.2,
+      "rootMotion": false,
+      "loop": true,
+      "crossFadeSeconds": 0.18
+    },
+    "Walk": {
+      "durationSeconds": 1.066667,
+      "rootMotion": false,
+      "loop": true,
+      "crossFadeSeconds": 0.18,
+      "stanceTravelM": 0.51,
+      "stanceFraction": 0.61,
+      "suggestedSignedSpeedMps": 0.7838
+    },
+    "Run": {
+      "durationSeconds": 0.733333,
+      "rootMotion": false,
+      "loop": true,
+      "crossFadeSeconds": 0.13,
+      "stanceTravelM": 0.62,
+      "stanceFraction": 0.41,
+      "suggestedSignedSpeedMps": 2.0621
+    },
+    "Sit": {
+      "durationSeconds": 3.2,
+      "rootMotion": false,
+      "loop": true,
+      "crossFadeSeconds": 0.18
+    },
+    "SitDown": {
+      "durationSeconds": 1.4,
+      "rootMotion": false,
+      "loop": false,
+      "crossFadeSeconds": 0.18
+    },
+    "StandUp": {
+      "durationSeconds": 1.4,
+      "rootMotion": false,
+      "loop": false,
+      "crossFadeSeconds": 0.18
+    },
+    "WalkBack": {
+      "durationSeconds": 1.2,
+      "rootMotion": false,
+      "loop": true,
+      "crossFadeSeconds": 0.18,
+      "stanceTravelM": 0.396,
+      "stanceFraction": 0.61,
+      "suggestedSignedSpeedMps": -0.541
+    },
+    "Reach": {
+      "durationSeconds": 1.6,
+      "rootMotion": false,
+      "loop": false,
+      "crossFadeSeconds": 0.18
+    }
+  },
+  "shoeReplacement": {
+    "requiredForFinal": false,
+    "embeddedOriginal": true,
+    "source": "Adidas_Handball_Spezial_Midnight_V23_V3_Master.glb",
+    "leftAnchor": "Shoe_Socket_L",
+    "rightAnchor": "Shoe_Socket_R",
+    "meshes": [
+      "Shoe_Left",
+      "Shoe_Right"
+    ],
+    "footBones": [
+      "Foot.L",
+      "Foot.R"
+    ],
+    "toeOutDeg": 5
+  },
+  "v2Migration": {
+    "restAnchorsPreservedByName": true,
+    "skinName": "TAV_Humanoid",
+    "clipMapping": {
+      "Idle": "Idle",
+      "Walk": "Walk",
+      "Run": "Run",
+      "Sit": "Sit"
+    },
+    "bones": {
+      "Shoulder_L": "Clavicle.L",
+      "UpperArm_L": "UpperArm.L",
+      "Forearm_L": "Forearm.L",
+      "Hand_L": "Hand.L",
+      "Thigh_L": "Thigh.L",
+      "Shin_L": "Shin.L",
+      "Foot_L": "Foot.L",
+      "Toe_L": "Toe.L",
+      "Shoulder_R": "Clavicle.R",
+      "UpperArm_R": "UpperArm.R",
+      "Forearm_R": "Forearm.R",
+      "Hand_R": "Hand.R",
+      "Thigh_R": "Thigh.R",
+      "Shin_R": "Shin.R",
+      "Foot_R": "Foot.R",
+      "Toe_R": "Toe.R"
+    },
+    "seatedRootDeltaZForSameHips": 0.407
+  },
+  "notes": [
+    "Usulan konfigurasi terpisah. Belum ada pengendali maupun modifikasi V28.",
+    "Gunakan satu transformasi pemain untuk seluruh scene glTF, termasuk mesh skin yang sejajar dengan Character_Root.",
+    "Bagian depan kemeja dan wajah mengarah ke +Z. Sisi mengikuti pemakai. Angka tinggi dan kursi adalah perkiraan."
+  ],
+  "assets": {
+    "hd": "./assets/player/Player_Brama_TAV_V3_HD.glb",
+    "lite": "./assets/player/Player_Brama_TAV_V3_Lite.glb"
+  }
+}
