@@ -1122,7 +1122,7 @@ document.querySelector('#inspectExit').onclick=()=>{
  exitInspection();[x,z,yaw,pitch]=back;dirty=true;
 };
 const keys=new Set();onkeydown=e=>{
- if(env?.ui.active||player?.locked)return;
+ if(collection?.packOpen||env?.ui.active||player?.locked)return;
  if(e.key!=='Escape'&&e.target.matches?.('input,textarea,[contenteditable=true]'))return;if(elActive){if(e.key==='Escape'&&!e.defaultPrevented)closeElectronics();return;}if(remoteOpen&&e.key==='Escape'){document.querySelector('#remoteClose').click();return;}if(robotics?.active)return;if(computers?.active){if(e.key==="Escape")computers.leave();return;}if(printing?.active){if(e.key==='Escape'&&!e.repeat){e.preventDefault();printing.back();}return;}if(serviceClose){if(e.key==='Escape')play.escape();return;}if(interaction&&!e.repeat&&!e.target.matches?.('select,input,textarea,button')){
  if(e.key==='Escape'&&interaction.occupied){interaction.leave();return}
  if((e.key.toLowerCase()==='e'||e.key==='Enter')&&interaction.use())return;
@@ -1134,7 +1134,7 @@ canvas.onpointerdown=e=>{if(interaction&&!inspecting&&!remoteOpen)return;if(elAc
 canvas.onpointermove=e=>{if(serviceClose)return;if(look&&look[0]===e.pointerId){yaw+=(e.clientX-look[1])*.005;pitch=Math.max(-1.3,Math.min(1.2,pitch-(e.clientY-look[2])*.005));look=[e.pointerId,e.clientX,e.clientY];dirty=true}};
 function endLook(e){if(serviceClose)return;if(look&&look[0]===e.pointerId){if(e.type==='pointerup'&&tapDown&&performance.now()-tapDown[2]<500&&Math.hypot(e.clientX-tapDown[0],e.clientY-tapDown[1])<9)tapScene(e);look=null;tapDown=null}}canvas.onpointerup=endLook;canvas.onpointercancel=endLook;canvas.onlostpointercapture=endLook;
 function joy(e){let r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,k=Math.max(32,Math.hypot(a,b));jx=a/k;jy=-b/k;nub.style.transform='translate('+jx*32+'px,'+(-jy*32)+'px)'}
-let joyId=null;pad.onpointerdown=e=>{if(player?.locked||interaction?.occupied||env?.ui.active||elActive||computers?.active||serviceClose||printing?.active||robotics?.active||joyId!==null)return;joyId=e.pointerId;pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermove=e=>{if(e.pointerId===joyId)joy(e)};
+let joyId=null;pad.onpointerdown=e=>{if(collection?.packOpen||player?.locked||interaction?.occupied||env?.ui.active||elActive||computers?.active||serviceClose||printing?.active||robotics?.active||joyId!==null)return;joyId=e.pointerId;pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermove=e=>{if(e.pointerId===joyId)joy(e)};
 function endJoy(e){if(e.pointerId!==joyId)return;joyId=null;jx=jy=0;nub.style.transform='none'}pad.onpointerup=endJoy;pad.onpointercancel=endJoy;pad.onlostpointercapture=endJoy;
 function free(a,b){
  // If a drawer opens beside the player, always permit walking back into the aisle.
@@ -1230,7 +1230,7 @@ function free(a,b){
  }
  if(robotics)robotStep(t);else updateRobots(dt);
  updateDoor(dt);updateAC(dt);let f=(+keys.has('w'))-keys.has('s')+jy+(+keys.has('arrowup'))-keys.has('arrowdown'),a=(+keys.has('d'))-keys.has('a')+jx,turn=(+keys.has('arrowright'))-keys.has('arrowleft');
- if(player?.locked||interaction?.occupied||env?.ui.active||elActive||serviceClose||printing?.active||computers.active||robotics?.active)f=a=turn=0;
+ if(collection?.packOpen||player?.locked||interaction?.occupied||env?.ui.active||elActive||serviceClose||printing?.active||computers.active||robotics?.active)f=a=turn=0;
  if(player?.ready&&remoteOpen)f=a=0;
  if(player?.ready&&utilityView&&(a||f)){utilityView='';player.snap()}
  if(turn){yaw+=turn*dt*1.6;dirty=true}if(inspecting&&(a||f)){yaw+=a*dt*1.65;pitch=Math.max(-1.45,Math.min(-.14,pitch-f*dt));dirty=true}else if(player?.ready){
@@ -1256,6 +1256,7 @@ function free(a,b){
    dirty=true;requestAnimationFrame(draw);return;
  }
  if(dirty){
+ collection?.previewPack?.(t);
  // A camera exposure is rendered before the normal view in the same loop.
  // No HUD, phone or previous camera frame can enter the resulting bitmap.
  const exposure=collection?.capture;
@@ -1502,7 +1503,7 @@ function environmentFail(error){
 async function loadEnvironment(){
  if(env||envBusy||TAVBoot.error)return;
  envBusy=true;envLoad.hidden=false;envLoad.disabled=true;envLoad.textContent='Memuat lingkungan V27…';
- let timer;const control=new AbortController(),suffix='?v=30p1'+(envAttempt++?'&retry='+Date.now():'');
+ let timer;const control=new AbortController(),suffix='?v=31p1'+(envAttempt++?'&retry='+Date.now():'');
  // A slow GPU may spend longer than one network timeout uploading the
  // complete set. Keep the stall guard while each dependency makes progress.
  let stale;
@@ -1549,7 +1550,7 @@ function interactionFail(e){
 async function loadInteraction(){
  if(!env||busy28||interaction||TAVBoot.error)return;
  busy28=true;retry28.hidden=true;let timer;
- const owner=env,suffix='?v=30p1'+(attempt28++?'&retry='+Date.now():'');
+ const owner=env,suffix='?v=31p1'+(attempt28++?'&retry='+Date.now():'');
  try{
   const style=new Promise((resolve,reject)=>{
    versionSheet?.remove();const sheet=versionSheet=document.createElement('link');
@@ -1563,12 +1564,12 @@ async function loadInteraction(){
     'interaction-world':api.create,'tav-pc':computers.preview,'environment-utilities':utilities.parts,
     'models':TAVModels.budget,'environment-view':utilities.parts?.view?.contacts,
     'environment-render':env.gfx.u.shadowStep,'electronics':!electronics||electronics.targets
-   }))if(!ok)throw Error('Versi tidak cocok · js/'+file+'.js?v=30p1');
+   }))if(!ok)throw Error('Versi tidak cocok · js/'+file+'.js?v=31p1');
   retry28.title=retry28.textContent="";interaction=api.create({
    gl,canvas,desks,bench,util:utilities,env,pc:computers,printer:printing,robots,obstacles,models:workstationModels,
    extras:()=>collection,hero:()=>player,clear:clearMotion,dirty:()=>dirty=true,player:()=>[x,z],visible:visibleDesk,bind:setSceneAttrib,
    current:()=>({eye:viewEye,yaw,pitch,lens:viewLens}),
-   available:()=>!player?.locked&&!serviceClose&&!document.hidden&&TAVExperience.canPlay()&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing.active&&!env.ui.active,
+   available:()=>!collection?.packOpen&&!player?.locked&&!serviceClose&&!document.hidden&&TAVExperience.canPlay()&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing.active&&!env.ui.active,
    turn(a,b){yaw+=a;pitch=Math.max(-1.3,Math.min(1.2,pitch+b));dirty=true},
    benchAPI:()=>electronics,electronics(i){openElectronics();if(elActive)electronics?.focusTool(i)},
    service:quick=>enterService(quick,true),remote:openRemote,robot:startRobot,print:i=>printing.open(i),
@@ -1591,7 +1592,7 @@ function collectionFail(e){
 }
 async function attachCollection(){
  const owner=interaction;if(!owner||collection)return;
- const suffix='?v=30p1'+(attempt30++?'&retry='+Date.now():'');
+ const suffix='?v=31p1'+(attempt30++?'&retry='+Date.now():'');
  retry30.hidden=true;
  let timer;
  try{
@@ -1601,8 +1602,10 @@ async function attachCollection(){
   ]);
   if(owner!==interaction||collection)return;
   collection=api.create({gl,canvas,interaction,env,dirty:()=>dirty=true,hero:()=>player,
+   free,clear:clearMotion,
+   visitPack(p){exitInspection();utilities.stop();utilityView='';clearMotion();[x,z,yaw,pitch]=p;player?.snap();dirty=true},
    doors:registerDoors,button:phoneButton,retry:retry30,visible:visibleDesk,position:()=>({x,z,yaw,pitch}),
-   carrying:()=>!!printing?.collection.held,freeUI:()=>!document.hidden&&TAVExperience.canPlay()&&
+   carrying:()=>!!printing?.collection.held,freeUI:()=>!serviceClose&&!document.hidden&&TAVExperience.canPlay()&&
     !env.ui.active&&!elActive&&!computers.active&&!robotics?.active&&!inspecting&&!remoteOpen&&!printing?.active&&!utilityView});
  }catch(e){if(owner===interaction)collectionFail(e)}
  finally{clearTimeout(timer)}
@@ -1613,7 +1616,7 @@ async function attachPlayer(){
  const owner=interaction,retry=document.querySelector('#playerRetry');
  if(!owner||player||new URLSearchParams(location.search).get('brama')==='off')return;
  retry.hidden=true;
- const suffix='?v=30p1'+(playerAttempt++?'&retry='+Date.now():'');
+ const suffix='?v=31p1'+(playerAttempt++?'&retry='+Date.now():'');
  let timer;
  try{
   const api=await Promise.race([import('./brama-player.js'+suffix),

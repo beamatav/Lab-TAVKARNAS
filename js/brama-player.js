@@ -237,7 +237,7 @@ export function create(o){
    const w=model.name==='Sit'?1:smooth(seat.up?1-model.phase:model.phase);
    model.evaluate([u,h*w,v],seat.angle,h,w);
   }else{
-   let carry=Number(interaction.cold.held||interaction.mode()==='phone');
+   let carry=Number(!!interaction.hand?.part||interaction.cold.held||interaction.mode()==='phone');
    if(task){
     const phase=model.phase;
     carry*=smooth(clamp(Math.abs(phase-.5)*3,0,1));
@@ -273,6 +273,18 @@ export function create(o){
   get stamp(){return shadowKey()},
   get variant(){return variant},get animation(){return model?.name},
   get zoom(){return view?.zoom},get bodyYaw(){return body},
+  // Pose the backpack from the animated chest basis, with +Z away from the wearer.
+  get packPose(){
+   if(!ready()||!cam||seat||helper.mode==='eyes'||view?.inside)return null;
+   const at=(x,y,z)=>model.socket('Camera_Chest',[x,y,z]);
+   const p=at(0,-.31,-.119),a=at(-1,-.31,-.119),b=at(0,.69,-.119),c=at(0,-.31,-1.119);
+   if(Math.hypot(...p.map((v,i)=>v-cam.eye[i]))<.48)return null;
+   return [0,1,2].flatMap(i=>[a[i]-p[i],b[i]-p[i],c[i]-p[i],p[i]]);
+  },
+  get partGrip(){
+   if(!ready()||!cam||seat||task||!interaction.hand?.part)return null;
+   return model.socket('Attach_Hand_R',[0,.013,.019]);
+  },
   get phoneRig(){
    return ready()?{body,hand:model.socket('Attach_Hand_R'),eyes:model.socket('Camera_Eyes'),
     chest:model.socket('Camera_Chest'),safe:view.safe}:null;

@@ -36,7 +36,21 @@ export function create(o){
  let storage;try{storage=localStorage}catch{}
  let state=TAV30.create(storage),door=0,blocked=false,selected=null,focus=null,delay=0,last=0;
  let alive=true,attempt=0,loading=false,collection=false,hover=0,phonePose=null;
- let phoneCam=null,phoneReady=false;
+ let phoneCam=null,phoneReady=false,pack=null;
+ // A failed optional import must not prevent any of the V30 collections from loading.
+ let packTries=0;
+ function mountPack(){
+  const stamp=packTries++?'&retry='+Date.now():'';
+  import('./backpack.js'+query+stamp).then(api=>{
+   if(alive)pack=api.backpack({...o,gfx,signal,storage});
+  }).catch(error=>{
+   if(!alive)return;
+   console.warn('V31',error);
+   const retryPack=document.createElement('button');retryPack.textContent='Muat ulang tas';
+   retryPack.onclick=()=>{retryPack.remove();mountPack()};button.before(retryPack);
+   signal.addEventListener('abort',()=>retryPack.remove(),{once:true});
+  });
+ }
  const panels=[0,1].map(()=>({v:0,start:0,target:0,t:1,dragging:false}));
  const has=k=>assets.has(k);
  const phone=phoneUI({canvas,dirty,storage,signal,close:()=>world.leave()});
@@ -95,6 +109,7 @@ export function create(o){
   world.hint('Depan  ·  Tengah  ·  Belakang');
  }
  function choose(k){
+  if(k==='v31-bag')return pack?.visit()??false;
   if(k==='Lemari piala')return cabinet();
   if(k==='locker')return lockerView();
   if(k==='switch'&&has(lightName)){lightView();return true}
@@ -104,7 +119,7 @@ export function create(o){
   if(mode()==='phone'){world.leave();return}
   if(!phoneReady||!freeUI()||mode()!=='walk'||hero()?.locked||!TAVExperience.canPlay())return;
   if(state.slot)return world.hint('Ambil HP di loker · slot '+state.slot);
-  if(world.cold.held||o.carrying())return world.hint('Letakkan benda bawaan lebih dahulu');
+  if(world.hand.id||o.carrying())return world.hint('Letakkan benda bawaan lebih dahulu');
   if(!hero()?.ready)return world.hint('Tunggu Brama siap untuk memegang HP');
   cameraPose('phone',[0,1,0],[0,1,-1],1.5);phone.open();dirty();
  }
@@ -215,7 +230,8 @@ export function create(o){
  addEventListener('storage',e=>{if(e.key==='tav.v30.phone.slot'||e.key===null)syncSlot()},{signal});
  function register(box,r){
   const v=mode(),walk=v==='walk';
-  if(v==='phone'||selected)return true;
+  if(pack?.open||v==='phone'||selected)return true;
+  if(walk)pack?.register(box);
   if(collection&&(walk||v==='awards')){
    if(r.eye[0]<3.245){
     for(let i=0;i<2;i++){
@@ -258,6 +274,7 @@ export function create(o){
  }
  function tick(t){
   const dt=last?clamp((t-last)*.001,0,.25):0;last=t;
+  pack?.tick(t);
   if(delay>0){delay-=dt;dirty()}
   for(const p of panels)if(p.t<1){
    p.t=Math.min(1,p.t+dt/.39);p.v=p.start+(p.target-p.start)*smooth(p.t);dirty();
@@ -283,6 +300,7 @@ export function create(o){
   sync();
  }
  function hit(x,z){
+  if(pack?.hit(x,z))return true;
   if(!has(lockName))return false;
   return sd(x,z,...doorBounds())<.16||sd(x,z,[-1.19,1.35,4.87],[.23,.46,.067],pi)<.16;
  }
@@ -315,6 +333,7 @@ export function create(o){
  for(const type of ['pointerdown','pointermove','pointercancel','pointerup'])canvas.addEventListener(type,pointer,{signal,capture:true});
  function populate(pass){
   const {block,add}=gfx;
+  pack?.populate(pass);
   const hd=TAVExperience.quality==='hd';
   if(collection&&(selected||o.visible(...caseOrigin,1.15))){
    for(let i=0;i<4;i++){
@@ -374,13 +393,13 @@ export function create(o){
   gfx.draw(cam,env.gfx.light,glass,!pass&&mode()==='phone'?phone:null);
  }
  function dispose(){
-  alive=false;events.abort();phone.dispose();info.remove();option.remove();
+  alive=false;events.abort();pack?.dispose();phone.dispose();info.remove();option.remove();
   env.switchXL=false;button.hidden=retry.hidden=true;button.onclick=retry.onclick=null;
   for(const m of assets.values())TAVModels.dispose(gl,m);
   assets.clear();gfx.dispose();delete document.body.dataset.v30;
  }
- load();
- return {tick,dispose,choose,leave,turn,register,hit,cameraBoxes,afterPose,draw,
+ load();mountPack();
+ return {packBlocks:(x,z,r)=>pack?.hit(x,z,r),previewPack:t=>pack?.preview(t),get packOpen(){return !!pack?.open},tick,dispose,choose,leave,turn,register,hit,cameraBoxes,afterPose,draw,
   get collection(){return collection},get switches(){return has(lightName)},
   get capture(){return mode()==='phone'?phone.capture:null},captureFrame(){phone.captureFrame()},
   get slot(){return state.slot},get door(){return door},get panels(){return panels.map(p=>p.v)},

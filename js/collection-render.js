@@ -28,7 +28,9 @@ void main(){
  vec4 v=vec4(vertex,1.);
  P=vec3(dot(a,v),dot(b,v),dot(c,v));
  vec3 n=surface.xyz;
- N=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)));
+ // Some V26 components have no NORMAL attribute. A zero-length vector
+ // gives undefined lighting on mobile GPUs and black parts in the pocket.
+ N=dot(n,n)<.00001?vec3(0.,.8,.6):normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)));
  float m=floor(surface.w*127.+.5);
  rm=vec2(mod(m,16.)/15.,floor(m/16.)/7.);
  color=paint;

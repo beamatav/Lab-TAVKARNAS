@@ -29,20 +29,25 @@ export function organizers({desks,gl,models,benchAPI,dirty,hint,enter,bag,pose})
   }
   cases.push({d,id,key,x,z,point,drawers,all:[...drawers.values()],white,a,front:white?.082:.058});
  }
+ const byId=new Map(cases.flatMap(b=>b.all.map(r=>[r.id,r])));
  let stamp=0;
+ function prepare(r){
+  const e=benchAPI();
+  if(e&&!r.model&&!r.loading){
+   r.loading=true;
+   return e.stock(r.type).then(m=>{r.model=m;dirty()}).catch(err=>hint('Komponen · '+err.message)).finally(()=>r.loading=false);
+  }
+ }
  function change(b,r){
   r.start=r.progress;r.target=1-r.target;r.t=0;
   moving.add(r);TAVAudio.play('place');dirty();
-  const e=benchAPI();
-  if(e&&!r.model&&!r.loading){
-   r.loading=true;e.stock(r.type).then(m=>{r.model=m;dirty()}).catch(err=>hint('Komponen · '+err.message)).finally(()=>r.loading=false);
-  }
+  prepare(r);
   if(r.target&&pose().mode!=='drawer'){
    const eye=b.point(r.u,r.v+(b.white?.253:.204),b.white?.39:.286);
    const aim=b.point(r.u,r.v-.005,b.white?.119:.091);
    enter('drawer',eye,aim,b.white?2.33:2.69,b.id);
   }
-  hint(r.label+'  ·  '+r.type.replaceAll('_',' '));
+  hint(r.label+'  ·  '+(bag.stowed?.has(r.id)?'Ada di tas':r.type.replaceAll('_',' ')));
  }
  function tick(dt){
   if(!moving.size)return;
@@ -55,10 +60,11 @@ export function organizers({desks,gl,models,benchAPI,dirty,hint,enter,bag,pose})
  }
  function part(b,r){return b.point(r.u,r.v-(b.white?.005:.003),r.offset+(b.white?.019:.018))}
  function take(b,r){
-  if(!bag.id){bag.id=r.id;bag.part=r.type;bag.origin=r;hint(r.type+' · Bawa ke breadboard atau ketuk lagi untuk mengembalikan')}
+  if(bag.stowed?.has(r.id))return hint('Komponen ini ada di tas');
+  if(!bag.id){bag.id=r.id;bag.part=r.type;bag.origin=r;hint(r.type.replaceAll('_',' ')+' · Simpan di tas atau bawa ke breadboard')}
   else if(bag.id===r.id){bag.id=bag.part=bag.origin=null;hint('Komponen dikembalikan')}
   else{hint('Tangan masih membawa benda lain');return}
-  TAVAudio.play('pickup');dirty();
+  bag.persist?.();TAVAudio.play('pickup');dirty();
  }
  function register(box,eye){
   for(const b of cases){
@@ -72,7 +78,7 @@ export function organizers({desks,gl,models,benchAPI,dirty,hint,enter,bag,pose})
     if(r.offset>.001){
      box(r.id+'/base',point(r.u,r.v-(white?.026:.017),r.offset),[w,.002,front*1.36],()=>change(b,r),2.05,b.a);
      for(const k of [-1,1])box(r.id+'/side',point(r.u+k*(w-.003)/1.45,r.v,r.offset),[.002,dh,front*1.34],()=>change(b,r),2.05,b.a);
-     if(r.model&&r.progress>.45)box(r.id+'/stock',part(b,r),[white?.045:.025,.016,.021],()=>take(b,r),2.05,b.a,7);
+     if(r.model&&!bag.stowed?.has(r.id)&&r.progress>.45)box(r.id+'/stock',part(b,r),[white?.045:.025,.016,.021],()=>take(b,r),2.05,b.a,7);
     }
    }
   }
@@ -98,7 +104,7 @@ export function organizers({desks,gl,models,benchAPI,dirty,hint,enter,bag,pose})
    });
    gfx.mat();
    for(const r of b.drawers.values()){
-    if(!r.model||r.progress<.12||bag.id===r.id)continue;
+    if(!r.model||r.progress<.12||bag.id===r.id||bag.stowed?.has(r.id))continue;
     const p=part(b,r);
     const size=b.white?2.2:1.66;
     for(const k of [-1,0,1]){
@@ -108,5 +114,5 @@ export function organizers({desks,gl,models,benchAPI,dirty,hint,enter,bag,pose})
    }
    return true;
  }
- return {register,tick,draw,get stamp(){return stamp}};
+ return {register,tick,draw,prepare,find:id=>byId.get(id),get stamp(){return stamp}};
 }

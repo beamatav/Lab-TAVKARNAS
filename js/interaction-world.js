@@ -10,7 +10,7 @@ export function create(o){
  exit.type='button';exit.id='realExit';exit.hidden=true;note.id='realHint';note.setAttribute('role','status');note.hidden=true;
  const menu=document.querySelector('#spot'),options=[];
  let view=null,until=0,last=0,stamp=0,power=env.state.s.mains,eyeCamera=o.current(),chairRev=0;
- const bag={id:null,part:null},key='tav.v28.seats',teachers=[1.02,0,-4.23];
+ const bag={id:null,part:null,origin:null},key='tav.v28.seats',teachers=[1.02,0,-4.23];
  const seats=desks.map((d,i)=>({id:'pc'+d.id,d,p:util.chairs[i]}));
  seats.push({id:'service',p:util.chairs[5]},{id:'electronics',p:util.chairs[6],d:bench},{id:'guru',p:teachers});
  const st=seats.filter(s=>s.id.startsWith('pc')||s.id==='guru');
@@ -66,6 +66,7 @@ export function create(o){
  function valid(s,x,z){
   if(!Number.isFinite(x)||!Number.isFinite(z))return false;
   const [u,v]=home(s);
+  if(o.extras?.()?.packBlocks?.(x,z,.46))return false;
   if(s.d){
    if(Math.abs(x)>2.846||Math.abs(x)<2.38||x*s.d.s<0||Math.abs(v-z)>.44)return false;
   }else if(s.id==='guru'){
@@ -132,8 +133,9 @@ export function create(o){
  }
  function electronic(box){
   const api=benchAPI(),open=n=>{
+   if(printer.collection.held)return hint('Letakkan hasil cetak terlebih dahulu');
    if(bag.part&&api){
-    api.selectStock(bag.part);bag.id=bag.part=bag.origin=null;n=4;
+    api.selectStock(bag.part);bag.id=bag.part=bag.origin=null;bag.persist?.();n=4;
    }
    if(!view)return sit(seats.find(s=>s.id==='electronics'),()=>o.electronics(n));
    o.electronics(n);
@@ -262,7 +264,7 @@ export function create(o){
  document.addEventListener('visibilitychange',()=>{last=0;input.cancel()},{signal});
  document.addEventListener('tavseatreturn',dirty,{signal});
  hint('Ketuk benda untuk berinteraksi · geser kursi untuk memindahkannya');
- return {tick,cast,dispose,choose,leave,mode,enter,cold,drawers,lcd,teacher:teachers,use:input.use,
+ return {tick,cast,dispose,choose,leave,mode,enter,cold,drawers,hand:bag,cancelInput:input.cancel,lcd,teacher:teachers,use:input.use,
   get hover(){return input.hover},get camera(){return view},get occupied(){return !!view},
   get stamp(){return [chairRev,drawers.stamp,util.state.lift].join('/')},
   record(eye,yaw,pitch,lens){eyeCamera={eye:[...eye],yaw,pitch,lens}},
